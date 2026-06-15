@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Routine">
+<meta name="theme-color" content="#2c2417">
+<title>Ian's Routine Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: oklch(0.964 0.014 78);
+  --card: oklch(0.995 0.004 80);
+  --border: oklch(0.92 0.012 72);
+  --text: oklch(0.3 0.022 55);
+  --text2: oklch(0.52 0.02 58);
+  --text3: oklch(0.7 0.02 60);
+  --heading: oklch(0.28 0.024 52);
+  --label-color: oklch(0.64 0.13 42);
+  --sleep-dot: oklch(0.6 0.11 250);  --sleep-fill: oklch(0.95 0.028 248);
+  --move-dot: oklch(0.63 0.13 42);   --move-fill: oklch(0.95 0.03 42);
+  --food-dot: oklch(0.76 0.13 92);   --food-fill: oklch(0.96 0.045 95);
+  --well-dot: oklch(0.6 0.1 150);    --well-fill: oklch(0.95 0.04 150);
+  --work-dot: oklch(0.5 0.06 60);    --work-fill: oklch(0.94 0.025 65);
+  --accent: oklch(0.64 0.13 42);
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body {
+  font-family: 'Hanken Grotesk', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  background: var(--bg); color: var(--text);
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+  min-height: 100dvh;
+}
+
+/* ─── Main card container (like original) ─── */
+.day-card {
+  background: var(--card); border-radius: 20px;
+  border: 1px solid var(--border);
+  max-width: 420px; margin: 16px auto;
+  padding: 20px 16px 24px;
+  box-shadow: 0 1px 3px oklch(0.7 0.02 60 / 0.06);
+}
+
+/* ─── Day Header ─── */
+.day-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 12px;
+}
+.day-header-left { display: flex; align-items: center; gap: 10px; }
+.day-name {
+  font-family: 'Newsreader', Georgia, serif;
+  font-size: 28px; font-weight: 500; color: var(--heading);
+}
+.today-badge {
+  font-size: 10px; font-weight: 700; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--label-color);
+  background: oklch(0.95 0.03 42); padding: 3px 8px; border-radius: 6px;
+}
+.day-counter {
+  font-size: 16px; font-weight: 600; color: var(--text2);
+}
+
+/* ─── Progress bar ─── */
+.progress-bar-wrap {
+  height: 4px; background: oklch(0.93 0.012 72);
+  border-radius: 3px; margin-bottom: 16px; overflow: hidden;
+}
+.progress-bar-fill {
+  height: 100%; border-radius: 3px;
+  background: var(--accent); transition: width 0.4s ease;
+}
+
+/* ─── Task rows ─── */
+.task-list { display: flex; flex-direction: column; gap: 0; }
+.task-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 9px 11px; border-radius: 8px;
+  cursor: pointer; transition: background 0.15s ease;
+  user-select: none; position: relative; overflow: hidden;
+}
+.task-row:hover { background: oklch(0.97 0.01 74); }
+.task-row:active { background: oklch(0.95 0.012 72); }
+
+/* Left color strip */
+.task-strip {
+  width: 4px; align-self: stretch; border-radius: 3px; flex-shrink: 0;
+}
+
+/* Task content: time on top, title, note */
+.task-info { flex: 1; min-width: 0; }
+.task-time {
+  font-size: 10px; font-weight: 600; color: oklch(0.54 0.04 52);
+  letter-spacing: 0.03em; margin-bottom: 2px;
+}
+.task-title {
+  font-size: 14px; font-weight: 600; color: oklch(0.3 0.024 52);
+  transition: all 0.15s;
+}
+.task-note {
+  font-size: 11px; color: oklch(0.56 0.018 58); margin-top: 1px;
+}
+
+/* Checkbox on the right */
+.task-check {
+  width: 24px; height: 24px; border-radius: 7px;
+  border: 2px solid oklch(0.85 0.012 72); flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.15s; color: oklch(0.99 0.005 80); font-size: 14px; font-weight: 700;
+}
+
+/* Checked state */
+.task-row.checked { background: var(--cat-light); }
+.task-row.checked .task-title { text-decoration: line-through; color: oklch(0.55 0.02 58); }
+.task-row.checked .task-time { color: oklch(0.6 0.02 60); }
+.task-row.checked .task-note { color: oklch(0.65 0.015 60); }
+.task-row.checked .task-check {
+  background: var(--cat-dot); border-color: var(--cat-dot);
+}
+
+/* Category CSS vars */
+.cat-sleep { --cat-dot: var(--sleep-dot); --cat-light: var(--sleep-fill); }
+.cat-move  { --cat-dot: var(--move-dot);  --cat-light: var(--move-fill); }
+.cat-work  { --cat-dot: var(--work-dot);  --cat-light: var(--work-fill); }
+.cat-food  { --cat-dot: var(--food-dot);  --cat-light: var(--food-fill); }
+.cat-well  { --cat-dot: var(--well-dot);  --cat-light: var(--well-fill); }
+
+/* ─── Category summary at bottom ─── */
+.cat-summary {
+  display: flex; flex-direction: column; gap: 6px;
+  margin-top: 20px; padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+.cat-header {
+  display: flex; align-items: center; gap: 8px; margin-bottom: 8px;
+}
+.cat-header-spacer { flex: 1; }
+.cat-col-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text3); width: 70px; text-align: right; }
+.cat-row {
+  display: flex; align-items: center; gap: 8px; padding: 3px 0;
+}
+.cat-dot-icon {
+  width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0;
+}
+.cat-label { font-size: 13px; font-weight: 500; color: var(--text2); flex: 1; }
+.cat-achieved { font-size: 13px; font-weight: 700; color: var(--text); width: 70px; text-align: right; }
+.cat-achieved.met { color: oklch(0.5 0.14 150); }
+.cat-target { font-size: 13px; font-weight: 600; color: var(--text3); width: 70px; text-align: right; }
+
+/* ─── Day navigation ─── */
+.day-nav {
+  display: flex; justify-content: center; gap: 6px;
+  padding: 12px 16px 8px; max-width: 420px; margin: 0 auto;
+}
+.day-nav-btn {
+  flex: 1; padding: 10px 4px; border-radius: 10px; border: 1px solid var(--border);
+  background: var(--card); text-align: center; cursor: pointer;
+  font-size: 12px; font-weight: 600; color: var(--text2);
+  transition: all 0.15s; max-width: 52px;
+}
+.day-nav-btn:active { transform: scale(0.93); }
+.day-nav-btn.active { background: oklch(0.3 0.022 55); color: oklch(0.995 0.004 80); border-color: oklch(0.3 0.022 55); }
+.day-nav-btn.today-marker { border-color: var(--accent); }
+.day-nav-btn .nav-day { display: block; font-size: 10px; font-weight: 500; opacity: 0.7; margin-bottom: 2px; }
+.day-nav-btn .nav-date { display: block; font-size: 14px; font-weight: 700; }
+
+/* ─── Bottom Nav ─── */
+.bottom-nav {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  background: oklch(0.964 0.014 78 / 0.92); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  border-top: 1px solid var(--border);
+  display: flex; justify-content: space-around; align-items: center;
+  padding: 8px 0 calc(var(--safe-bottom) + 8px); z-index: 100;
+}
+.nav-item {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  font-size: 10px; font-weight: 600; color: var(--text3);
+  cursor: pointer; padding: 4px 16px; border-radius: 8px; transition: color 0.15s;
+}
+.nav-item.active { color: var(--accent); }
+.nav-item svg { width: 24px; height: 24px; }
+
+/* ─── Views ─── */
+.view { display: none; padding-bottom: 80px; }
+.view.active { display: block; }
+
+.stats-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 20px; padding: 16px; margin: 12px 16px;
+  max-width: 420px; margin-left: auto; margin-right: auto;
+  box-shadow: 0 1px 3px oklch(0.7 0.02 60 / 0.06);
+}
+.stats-card h3 { font-size: 14px; font-weight: 700; margin-bottom: 12px; color: var(--text); }
+.stats-header {
+  max-width: 420px; margin: 16px auto 0; padding: 0 16px;
+}
+.stats-header h1 {
+  font-family: 'Newsreader', Georgia, serif;
+  font-size: 28px; font-weight: 500; color: var(--heading);
+}
+.stats-header p { font-size: 13px; color: var(--text2); margin-top: 2px; }
+
+.week-row { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+.week-row:last-child { border-bottom: none; }
+.week-label { font-size: 12px; font-weight: 600; color: var(--text2); width: 70px; flex-shrink: 0; }
+.week-bar-wrap { flex: 1; height: 20px; background: oklch(0.96 0.01 80); border-radius: 6px; overflow: hidden; }
+.week-bar { height: 100%; border-radius: 6px; transition: width 0.4s ease; min-width: 2px; }
+.week-bar.high { background: var(--well-dot); }
+.week-bar.mid { background: var(--move-dot); }
+.week-bar.low { background: oklch(0.6 0.11 25); }
+.week-pct { font-size: 12px; font-weight: 700; width: 36px; text-align: right; flex-shrink: 0; }
+
+.chart-area { width: 100%; height: 160px; position: relative; }
+.chart-area canvas { width: 100%; height: 100%; }
+
+/* ─── Sync View ─── */
+.sync-btn {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  width: 100%; padding: 14px; border-radius: 12px;
+  font-size: 15px; font-weight: 600; cursor: pointer;
+  border: 1px solid var(--border); background: var(--card);
+  color: var(--text); transition: all 0.15s; margin-bottom: 8px;
+}
+.sync-btn:active { transform: scale(0.97); }
+.sync-btn.primary { background: oklch(0.3 0.022 55); color: #fff; border-color: oklch(0.3 0.022 55); }
+.sync-info { font-size: 13px; color: var(--text2); text-align: center; margin: 12px 0; line-height: 1.5; }
+
+.toast {
+  position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%) translateY(20px);
+  background: var(--text); color: #fff; padding: 10px 20px; border-radius: 10px;
+  font-size: 14px; font-weight: 600; opacity: 0; transition: all 0.3s;
+  z-index: 200; pointer-events: none;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+@media (min-width: 600px) {
+  .bottom-nav { max-width: 460px; left: 50%; transform: translateX(-50%); border-radius: 16px 16px 0 0; }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══ TODAY VIEW ═══ -->
+<div id="view-today" class="view active">
+  <div class="day-nav" id="day-nav"></div>
+  <div class="day-card" id="day-card"></div>
+</div>
+
+<!-- ═══ STATS VIEW ═══ -->
+<div id="view-stats" class="view">
+  <div class="stats-header"><h1>Progress</h1><p>Completion % across weeks</p></div>
+  <div class="stats-card"><h3>Weekly Trend</h3><div class="chart-area"><canvas id="trend-chart"></canvas></div></div>
+  <div class="stats-card"><h3>This Week</h3><div id="this-week-bars"></div></div>
+  <div class="stats-card"><h3>Past Weeks</h3><div id="past-weeks"></div></div>
+</div>
+
+<!-- ═══ SYNC VIEW ═══ -->
+<div id="view-sync" class="view">
+  <div class="stats-header"><h1>Sync</h1><p>Export & import between devices</p></div>
+  <div class="stats-card">
+    <h3>Transfer Data</h3>
+    <p class="sync-info">Export your data on one device, then import on the other to keep them in sync.</p>
+    <button class="sync-btn primary" onclick="exportData()">Export Data</button>
+    <button class="sync-btn" onclick="document.getElementById('import-file').click()">Import Data</button>
+    <input type="file" id="import-file" accept=".json" style="display:none" onchange="importData(event)">
+    <button class="sync-btn" onclick="clearAllData()">Clear All Data</button>
+  </div>
+  <div class="stats-card">
+    <h3>How to sync</h3>
+    <p class="sync-info" style="text-align:left">
+      1. On your main device, tap <strong>Export Data</strong><br>
+      2. Send the JSON file to your other device (AirDrop, email, etc.)<br>
+      3. On the other device, tap <strong>Import Data</strong> and select the file<br><br>
+      Import merges data — it won't overwrite days you've already tracked on the other device.
+    </p>
+  </div>
+</div>
+
+<!-- ═══ Bottom Nav ═══ -->
+<div class="bottom-nav">
+  <div class="nav-item active" onclick="switchView('today')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+    <span>Today</span>
+  </div>
+  <div class="nav-item" onclick="switchView('stats')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+    <span>Progress</span>
+  </div>
+  <div class="nav-item" onclick="switchView('sync')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12l1.5-1.5M4 12l1.5 1.5M4 12h8"/><path d="M20 12l-1.5-1.5M20 12l-1.5 1.5M20 12h-8"/><rect x="2" y="4" width="20" height="16" rx="2"/></svg>
+    <span>Sync</span>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── Category config (matching original) ───
+const CATS = {
+  sleep: { label: 'Sleep',     dot: '--sleep-dot', fill: '--sleep-fill' },
+  move:  { label: 'Exercise',  dot: '--move-dot',  fill: '--move-fill' },
+  food:  { label: 'Food',      dot: '--food-dot',  fill: '--food-fill' },
+  well:  { label: 'Wellbeing', dot: '--well-dot',  fill: '--well-fill' },
+  work:  { label: 'Work',      dot: '--work-dot',  fill: '--work-fill' },
+};
+
+// All times in 24-hour for correct sorting; displayed in 12-hour
+const WEEKDAY_ROWS = [
+  { id: 'wake',        time: '06:30',           title: 'Wake up',          cat: 'sleep' },
+  { id: 'commute_am',  time: '07:00 – 08:00',   title: 'Travel to work',   note: 'cycle ⇄ walk · alternate', cat: 'move' },
+  { id: 'weights',     time: '08:00 – 08:30',   title: 'Weights',          cat: 'move', days: [2, 4] },
+  { id: 'breakfast',   time: '08:30 – 09:00',   title: 'Breakfast',        cat: 'food' },
+  { id: 'work_am',     time: '09:00 – 13:00',   title: 'Work',             note: 'morning', cat: 'work', timeByDay: { 0: '09:00 – 12:00', 1: '09:00 – 12:00', 3: '09:00 – 12:00', 4: '10:00 – 13:00' } },
+  { id: 'yoga_mon',    time: '12:00 – 13:00',   title: 'Yoga',             cat: 'move', days: [0] },
+  { id: 'pilates_fri', time: '09:00 – 10:00',   title: 'Pilates',          cat: 'move', days: [4] },
+  { id: 'pilates_mid', time: '12:00 – 12:45',   title: 'Pilates',          cat: 'move', days: [1, 3] },
+  { id: 'lunch',       time: '13:00 – 13:30',   title: 'Lunch',            cat: 'food' },
+  { id: 'work_pm',     time: '13:30 – 18:00',   title: 'Work',             note: 'afternoon', cat: 'work', timeByDay: { 0: '13:30 – 17:00', 2: '13:30 – 15:00' } },
+  { id: 'pt_wed',      time: '15:15 – 16:00',   title: 'Personal trainer', cat: 'move', days: [2] },
+  { id: 'work_pm2',    time: '16:00 – 18:00',   title: 'Work',             note: 'resumed', cat: 'work', days: [2] },
+  { id: 'therapy_mon', time: '17:00 – 18:00',   title: 'Therapy',          cat: 'well', days: [0] },
+  { id: 'commute_pm',  time: '18:00 – 19:00',   title: 'Travel home',      note: 'walk ⇄ cycle · alternate', cat: 'move' },
+  { id: 'dinner',      time: '19:00 – 19:30',   title: 'Dinner',           cat: 'food' },
+  { id: 'shower',      time: '19:30 – 20:00',   title: 'Shower',           cat: 'well' },
+  { id: 'relax',       time: '20:00 – 22:00',   title: 'Relax',            note: 'read · music · meditate · tv · stretch', cat: 'well' },
+  { id: 'bed',         time: '22:00 – 22:20',   title: 'Bedtime reading',  note: 'no phone', cat: 'well' },
+];
+
+const WEEKEND_ROWS = [
+  { id: 'we_wake',      time: '08:00',           title: 'Wake up',               cat: 'sleep' },
+  { id: 'we_breakfast', time: '08:00 – 08:30',   title: 'Breakfast',             cat: 'food' },
+  { id: 'we_laundry',   time: '08:30 – 09:00',   title: 'Laundry & tidy up',     cat: 'work' },
+  { id: 'we_free_am',   time: '09:00 – 12:00',   title: 'Free time',             cat: 'well' },
+  { id: 'we_exercise',  time: '12:00 – 13:00',   title: 'Exercise & meditation', cat: 'move' },
+  { id: 'we_lunch',     time: '13:00 – 13:30',   title: 'Lunch',                 cat: 'food' },
+  { id: 'we_free_pm',   time: '13:30 – 16:00',   title: 'Afternoon free time',   note: 'reading · balance board · music · work catch-up', cat: 'well' },
+  { id: 'we_walk',      time: '16:00 – 17:00',   title: 'Walk outside',          cat: 'move' },
+  { id: 'we_planning',  time: '17:00 – 18:00',   title: 'Weekly planning & admin', cat: 'work' },
+  { id: 'we_dinner',    time: '18:00 – 19:00',   title: 'Dinner',                cat: 'food' },
+  { id: 'we_shower',    time: '19:00 – 19:30',   title: 'Shower',                cat: 'well' },
+  { id: 'we_relax',     time: '19:30 – 22:00',   title: 'Relax',                 note: 'tv · reading · meditation', cat: 'well' },
+  { id: 'we_bed',       time: '22:00 – 22:20',   title: 'Bedtime reading',       note: 'then sleep', cat: 'well' },
+];
+
+const DAY_NAMES = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const DAY_FULL = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+const STORAGE_KEY = 'ian-routine-v2';
+
+// ─── State ───
+let state = loadState();
+let selectedDate = todayStr();
+let currentView = 'today';
+
+function todayStr() { const d = new Date(); return dateStr(d); }
+function dateStr(d) { return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
+function dayOfWeek(ds) { const d = new Date(ds + 'T12:00:00'); return (d.getDay() + 6) % 7; }
+function getWeekStart(ds) { const d = new Date(ds + 'T12:00:00'); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return dateStr(d); }
+function getWeekDates(s) { const dates = [], d = new Date(s + 'T12:00:00'); for (let i=0;i<7;i++) { dates.push(dateStr(d)); d.setDate(d.getDate()+1); } return dates; }
+function loadState() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || { days: {} }; } catch { return { days: {} }; } }
+function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+
+function getTasksForDay(dow) {
+  const rows = dow >= 5 ? WEEKEND_ROWS : WEEKDAY_ROWS;
+  return rows.filter(r => !r.days || r.days.includes(dow));
+}
+function getDayChecked(ds) { return state.days[ds] || {}; }
+
+function toggleTask(ds, taskId) {
+  if (!state.days[ds]) state.days[ds] = {};
+  state.days[ds][taskId] = !state.days[ds][taskId];
+  if (!state.days[ds][taskId]) delete state.days[ds][taskId];
+  saveState(); renderToday();
+}
+function resetDay() {
+  if (confirm('Reset all tasks for this day?')) { delete state.days[selectedDate]; saveState(); renderToday(); }
+}
+
+function getDayCompletion(ds) {
+  const tasks = getTasksForDay(dayOfWeek(ds));
+  const checked = getDayChecked(ds);
+  const done = tasks.filter(t => checked[t.id]).length;
+  return { done, total: tasks.length, pct: tasks.length ? Math.round(done / tasks.length * 100) : 0 };
+}
+
+function getWeekCompletion(ws) {
+  const dates = getWeekDates(ws);
+  let totalDone = 0, totalTasks = 0;
+  dates.forEach(ds => { const c = getDayCompletion(ds); totalDone += c.done; totalTasks += c.total; });
+  return { done: totalDone, total: totalTasks, pct: totalTasks ? Math.round(totalDone / totalTasks * 100) : 0 };
+}
+
+// ─── Time helpers ───
+function parseStartMins(t, dow) {
+  const timeStr = (t.timeByDay && t.timeByDay[dow]) || t.time;
+  const m = timeStr.match(/^(\d{1,2}):(\d{2})/);
+  return m ? parseInt(m[1]) * 60 + parseInt(m[2]) : 0;
+}
+
+// Convert 24h time string to 12h display (like the original)
+function to12h(t24) {
+  return t24.replace(/\d{1,2}:\d{2}/g, match => {
+    let [h, m] = match.split(':').map(Number);
+    if (h === 0) return '12:' + String(m).padStart(2,'0');
+    if (h <= 12) return h + ':' + String(m).padStart(2,'0');
+    return (h - 12) + ':' + String(m).padStart(2,'0');
+  });
+}
+
+// Calculate duration in minutes from a time range like "09:00 – 13:00"
+function durMins(timeStr) {
+  const parts = timeStr.split('–');
+  if (parts.length !== 2) return 0;
+  const parse = s => { const p = s.trim().split(':'); return parseInt(p[0]) * 60 + parseInt(p[1] || 0); };
+  const s = parse(parts[0]), e = parse(parts[1]);
+  return e > s ? e - s : 0;
+}
+
+function fmtDur(mins) {
+  if (mins <= 0) return '—';
+  const h = Math.floor(mins / 60), m = mins % 60;
+  if (h && m) return h + 'h ' + m + 'm';
+  return h ? h + 'h' : m + 'm';
+}
+
+// ─── Render: Today ───
+function renderToday() {
+  const dow = dayOfWeek(selectedDate);
+  const tasks = getTasksForDay(dow);
+  const checked = getDayChecked(selectedDate);
+  const comp = getDayCompletion(selectedDate);
+  const isToday = selectedDate === todayStr();
+
+  // Sort by start time
+  const sorted = [...tasks].sort((a, b) => parseStartMins(a, dow) - parseStartMins(b, dow));
+
+  // Day nav tabs
+  const weekDates = getWeekDates(getWeekStart(selectedDate));
+  document.getElementById('day-nav').innerHTML = weekDates.map(ds => {
+    const d = new Date(ds + 'T12:00:00');
+    const active = ds === selectedDate;
+    const isTod = ds === todayStr();
+    return `<div class="day-nav-btn${active ? ' active' : ''}${isTod ? ' today-marker' : ''}" onclick="selectDay('${ds}')">
+      <span class="nav-day">${DAY_NAMES[(d.getDay()+6)%7]}</span>
+      <span class="nav-date">${d.getDate()}</span>
+    </div>`;
+  }).join('');
+
+  // Calculate category target totals (all tasks) and achieved (only checked tasks)
+  const catTarget = {};
+  const catAchieved = {};
+  sorted.forEach(t => {
+    const timeStr = (t.timeByDay && t.timeByDay[dow]) || t.time;
+    const mins = durMins(timeStr);
+    if (!catTarget[t.cat]) catTarget[t.cat] = 0;
+    if (!catAchieved[t.cat]) catAchieved[t.cat] = 0;
+    catTarget[t.cat] += mins;
+    if (checked[t.id]) catAchieved[t.cat] += mins;
+  });
+  // Sleep: from bedtime to wake (assume 10:20pm to 6:30am = 8h10m for weekdays, 10:20pm to 8:00am for weekends)
+  const sleepBonus = dow < 5 ? 490 : 580;
+  catTarget.sleep = (catTarget.sleep || 0) + sleepBonus;
+  // If wake + bed are both checked, count the overnight sleep as achieved
+  const wakeId = dow < 5 ? 'wake' : 'we_wake';
+  const bedId = dow < 5 ? 'bed' : 'we_bed';
+  if (checked[wakeId] && checked[bedId]) catAchieved.sleep = (catAchieved.sleep || 0) + sleepBonus;
+
+  // Build card HTML
+  const dayLabel = DAY_NAMES[dow];
+  const taskRows = sorted.map(t => {
+    const isC = !!checked[t.id];
+    const time12 = to12h((t.timeByDay && t.timeByDay[dow]) || t.time);
+    return `<div class="task-row cat-${t.cat}${isC ? ' checked' : ''}" onclick="toggleTask('${selectedDate}','${t.id}')">
+      <div class="task-strip" style="background:var(--${t.cat}-dot)"></div>
+      <div class="task-info">
+        <div class="task-time">${time12}</div>
+        <div class="task-title">${t.title}</div>
+        ${t.note ? `<div class="task-note">${t.note}</div>` : ''}
+      </div>
+      <div class="task-check">${isC ? '✓' : ''}</div>
+    </div>`;
+  }).join('');
+
+  // Category summary rows with achieved vs target
+  const catOrder = ['work', 'move', 'well', 'sleep'];
+  const catSummaryHeader = `<div class="cat-header">
+    <div class="cat-dot-icon" style="background:transparent"></div>
+    <div class="cat-header-spacer"></div>
+    <div class="cat-col-label">Achieved</div>
+    <div class="cat-col-label">Target</div>
+  </div>`;
+  const catSummary = catSummaryHeader + catOrder
+    .filter(c => catTarget[c])
+    .map(c => {
+      const achieved = catAchieved[c] || 0;
+      const target = catTarget[c] || 0;
+      const isMet = achieved >= target && target > 0;
+      return `<div class="cat-row">
+        <div class="cat-dot-icon" style="background:var(--${c}-dot)"></div>
+        <div class="cat-label">${CATS[c].label}</div>
+        <div class="cat-achieved${isMet ? ' met' : ''}">${achieved > 0 ? fmtDur(achieved) : '—'}</div>
+        <div class="cat-target">${fmtDur(target)}</div>
+      </div>`;
+    }).join('');
+
+  document.getElementById('day-card').innerHTML = `
+    <div class="day-header">
+      <div class="day-header-left">
+        <div class="day-name">${dayLabel}</div>
+        ${isToday ? '<div class="today-badge">TODAY</div>' : ''}
+      </div>
+      <div class="day-counter">${comp.done}/${comp.total}</div>
+    </div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" style="width:${comp.pct}%"></div>
+    </div>
+    <div class="task-list">${taskRows}</div>
+    <div class="cat-summary">${catSummary}</div>
+  `;
+
+  // Archive
+  if (!state._archive) state._archive = {};
+  state._archive[selectedDate] = comp.pct;
+  saveState();
+}
+
+function selectDay(ds) { selectedDate = ds; renderToday(); }
+
+// ─── Render: Stats ───
+function renderStats() {
+  const today = todayStr();
+  const thisWeekStart = getWeekStart(today);
+  const thisWeekDates = getWeekDates(thisWeekStart);
+
+  document.getElementById('this-week-bars').innerHTML = thisWeekDates.map(ds => {
+    const comp = getDayCompletion(ds);
+    const cls = comp.pct >= 80 ? 'high' : comp.pct >= 50 ? 'mid' : 'low';
+    const isFuture = ds > today;
+    return `<div class="week-row" style="${isFuture?'opacity:0.4':''}">
+      <div class="week-label">${DAY_NAMES[dayOfWeek(ds)]}</div>
+      <div class="week-bar-wrap"><div class="week-bar ${cls}" style="width:${Math.max(comp.pct,2)}%"></div></div>
+      <div class="week-pct">${isFuture?'—':comp.pct+'%'}</div>
+    </div>`;
+  }).join('');
+
+  const allWeeks = new Set();
+  Object.keys(state.days).forEach(ds => allWeeks.add(getWeekStart(ds)));
+  if (state._archive) Object.keys(state._archive).forEach(ds => allWeeks.add(getWeekStart(ds)));
+  const sortedWeeks = [...allWeeks].sort().reverse().filter(w => w !== thisWeekStart).slice(0, 12);
+
+  const pastEl = document.getElementById('past-weeks');
+  if (!sortedWeeks.length) {
+    pastEl.innerHTML = '<p class="sync-info">No previous weeks yet. Keep tracking!</p>';
+  } else {
+    pastEl.innerHTML = sortedWeeks.map(ws => {
+      const comp = getWeekCompletion(ws);
+      const cls = comp.pct >= 80 ? 'high' : comp.pct >= 50 ? 'mid' : 'low';
+      const d = new Date(ws + 'T12:00:00');
+      return `<div class="week-row">
+        <div class="week-label">${d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</div>
+        <div class="week-bar-wrap"><div class="week-bar ${cls}" style="width:${Math.max(comp.pct,2)}%"></div></div>
+        <div class="week-pct">${comp.pct}%</div>
+      </div>`;
+    }).join('');
+  }
+  renderTrendChart(thisWeekStart, sortedWeeks);
+}
+
+function renderTrendChart(thisWeekStart, pastWeeks) {
+  const canvas = document.getElementById('trend-chart');
+  const ctx = canvas.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.getBoundingClientRect();
+  canvas.width = rect.width * dpr; canvas.height = rect.height * dpr;
+  ctx.scale(dpr, dpr);
+  const w = rect.width, h = rect.height;
+  const pad = { t: 20, r: 16, b: 28, l: 36 };
+  const plotW = w - pad.l - pad.r, plotH = h - pad.t - pad.b;
+  const allWeeks = [...pastWeeks].reverse(); allWeeks.push(thisWeekStart);
+  const data = allWeeks.map(ws => {
+    const comp = getWeekCompletion(ws);
+    const d = new Date(ws + 'T12:00:00');
+    return { label: d.toLocaleDateString('en-GB',{day:'numeric',month:'short'}), pct: comp.pct };
+  });
+  if (data.length < 2) {
+    ctx.fillStyle = '#b0a897'; ctx.font = '13px system-ui'; ctx.textAlign = 'center';
+    ctx.fillText('Track for 2+ weeks to see trends', w/2, h/2); return;
+  }
+  ctx.strokeStyle = '#e8e4dc'; ctx.lineWidth = 1;
+  for (let p = 0; p <= 100; p += 25) {
+    const y = pad.t + plotH - (p/100)*plotH;
+    ctx.beginPath(); ctx.moveTo(pad.l,y); ctx.lineTo(w-pad.r,y); ctx.stroke();
+    ctx.fillStyle = '#b0a897'; ctx.font = '10px system-ui'; ctx.textAlign = 'right';
+    ctx.fillText(p+'%', pad.l-6, y+3);
+  }
+  ctx.textAlign = 'center'; ctx.fillStyle = '#b0a897'; ctx.font = '10px system-ui';
+  data.forEach((d,i) => { ctx.fillText(d.label, pad.l+(i/(data.length-1))*plotW, h-6); });
+  ctx.beginPath(); ctx.strokeStyle = '#b07740'; ctx.lineWidth = 2.5; ctx.lineJoin = 'round';
+  data.forEach((d,i) => { const x=pad.l+(i/(data.length-1))*plotW, y=pad.t+plotH-(d.pct/100)*plotH; i===0?ctx.moveTo(x,y):ctx.lineTo(x,y); });
+  ctx.stroke();
+  data.forEach((d,i) => {
+    const x=pad.l+(i/(data.length-1))*plotW, y=pad.t+plotH-(d.pct/100)*plotH;
+    ctx.beginPath(); ctx.arc(x,y,4,0,Math.PI*2); ctx.fillStyle='#fff'; ctx.fill();
+    ctx.strokeStyle='#b07740'; ctx.lineWidth=2; ctx.stroke();
+  });
+}
+
+// ─── View switching ───
+function switchView(name) {
+  currentView = name;
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-' + name).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach((n,i) => n.classList.toggle('active', ['today','stats','sync'][i] === name));
+  if (name === 'stats') renderStats();
+}
+
+// ─── Sync ───
+function exportData() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = 'routine-data-' + todayStr() + '.json'; a.click(); showToast('Data exported!');
+}
+function importData(e) {
+  const file = e.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    try {
+      const imp = JSON.parse(ev.target.result);
+      if (imp.days) Object.entries(imp.days).forEach(([ds, tasks]) => {
+        if (!state.days[ds]) state.days[ds] = tasks;
+        else Object.entries(tasks).forEach(([tid, val]) => { if (!(tid in state.days[ds])) state.days[ds][tid] = val; });
+      });
+      if (imp._archive) { if (!state._archive) state._archive = {}; Object.entries(imp._archive).forEach(([ds, pct]) => { if (!(ds in state._archive)) state._archive[ds] = pct; }); }
+      saveState(); renderToday(); showToast('Data imported & merged!');
+    } catch { showToast('Invalid file'); }
+  };
+  reader.readAsText(file); e.target.value = '';
+}
+function clearAllData() { if (confirm('Delete ALL tracking data?')) { state = { days: {} }; saveState(); renderToday(); showToast('All data cleared'); } }
+function showToast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2000); }
+
+// ─── Swipe nav ───
+let touchStartX = 0;
+document.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; }, { passive: true });
+document.addEventListener('touchend', e => {
+  if (currentView !== 'today') return;
+  const dx = e.changedTouches[0].clientX - touchStartX;
+  if (Math.abs(dx) > 80) { const d = new Date(selectedDate+'T12:00:00'); d.setDate(d.getDate()+(dx<0?1:-1)); selectedDate = dateStr(d); renderToday(); }
+}, { passive: true });
+
+// ─── Init ───
+renderToday();
+
+// ─── PWA ───
+if ('serviceWorker' in navigator) {
+  const sw = `const C='routine-v2';self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['/'])).catch(()=>{}));self.skipWaiting()});self.addEventListener('activate',e=>{e.waitUntil(self.clients.claim())});self.addEventListener('fetch',e=>{e.respondWith(fetch(e.request).catch(()=>caches.match(e.request)))})`;
+  navigator.serviceWorker.register(URL.createObjectURL(new Blob([sw], { type: 'application/javascript' }))).catch(()=>{});
+}
+</script>
+<script>
+  const manifest = { name:"Ian's Routine", short_name:"Routine", start_url:".", display:"standalone", background_color:"#f5f3ee", theme_color:"#2c2417",
+    icons:[{src:"data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="100" fill="#2c2417"/><path d="M150 256l70 70 142-142" stroke="#fff" stroke-width="40" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>'),sizes:"512x512",type:"image/svg+xml"}]};
+  const l=document.createElement('link'); l.rel='manifest'; l.href=URL.createObjectURL(new Blob([JSON.stringify(manifest)],{type:'application/json'})); document.head.appendChild(l);
+</script>
+</body>
+</html>
