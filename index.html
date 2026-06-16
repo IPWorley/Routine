@@ -16,6 +16,7 @@
   --bg: oklch(0.964 0.014 78);
   --card: oklch(0.995 0.004 80);
   --border: oklch(0.92 0.012 72);
+  --border2: oklch(0.9 0.01 70);
   --text: oklch(0.3 0.022 55);
   --text2: oklch(0.52 0.02 58);
   --text3: oklch(0.7 0.02 60);
@@ -27,10 +28,13 @@
   --well-dot: oklch(0.6 0.1 150);    --well-fill: oklch(0.95 0.04 150);
   --work-dot: oklch(0.5 0.06 60);    --work-fill: oklch(0.94 0.025 65);
   --accent: oklch(0.64 0.13 42);
+  --bar-accent: oklch(0.68 0.12 46);
+  --footer-bg: oklch(0.974 0.012 68);
+  --green: oklch(0.5 0.14 150);
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
-* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 body {
   font-family: 'Hanken Grotesk', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   background: var(--bg); color: var(--text);
@@ -38,633 +42,360 @@ body {
   min-height: 100dvh;
 }
 
-/* ─── Main card container (like original) ─── */
-.day-card {
-  background: var(--card); border-radius: 20px;
-  border: 1px solid var(--border);
-  max-width: 420px; margin: 16px auto;
-  padding: 20px 16px 24px;
-  box-shadow: 0 1px 3px oklch(0.7 0.02 60 / 0.06);
+/* ═══ DESKTOP (≥ 800px) ═══ */
+.desktop-view { display: none; }
+@media (min-width: 800px) {
+  .mobile-view { display: none !important; }
+  .desktop-view { display: block; }
+  .page-wrap { min-height: 100vh; padding: 40px 28px 56px; max-width: 1200px; margin: 0 auto; }
+  .desk-header { display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; flex-wrap: wrap; margin-bottom: 32px; }
+  .desk-label { font-size: 12px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--label-color); margin-bottom: 10px; }
+  .desk-title { font-family: 'Newsreader', Georgia, serif; font-weight: 500; font-size: 46px; line-height: 1; color: var(--heading); letter-spacing: -0.01em; }
+  .desk-subtitle { margin-top: 12px; font-size: 15px; color: var(--text2); }
+  .desk-summary { display: flex; align-items: center; gap: 18px; background: var(--card); border: 1px solid var(--border2); border-radius: 18px; padding: 18px 22px; box-shadow: 0 1px 2px oklch(0.7 0.02 60 / 0.06); }
+  .desk-pct { text-align: right; }
+  .desk-pct-num { font-family: 'Newsreader', Georgia, serif; font-size: 42px; line-height: 1; font-weight: 500; color: var(--label-color); }
+  .desk-pct-label { font-size: 12px; color: oklch(0.55 0.02 58); margin-top: 4px; }
+  .desk-divider { width: 1px; align-self: stretch; background: var(--border); }
+  .desk-progress { min-width: 132px; }
+  .desk-progress-text { font-size: 13px; color: oklch(0.4 0.02 56); font-weight: 500; margin-bottom: 8px; }
+  .desk-progress-bar { height: 8px; border-radius: 999px; background: oklch(0.93 0.012 72); overflow: hidden; }
+  .desk-progress-fill { height: 100%; border-radius: 999px; background: var(--bar-accent); transition: width 0.35s ease; }
+  .desk-reset { margin-top: 12px; font-size: 12px; font-weight: 600; color: oklch(0.55 0.02 58); background: transparent; border: 1px solid oklch(0.88 0.012 70); border-radius: 999px; padding: 5px 12px; cursor: pointer; }
+  .desk-reset:hover { background: oklch(0.96 0.01 70); }
+  .desk-section { display: flex; align-items: baseline; gap: 10px; margin: 36px 0 16px; }
+  .desk-section h2 { font-family: 'Newsreader', Georgia, serif; font-weight: 500; font-size: 25px; color: oklch(0.3 0.024 52); }
+  .desk-section span { font-size: 13px; color: oklch(0.58 0.018 58); }
+  .desk-weekday-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; align-items: start; }
+  .desk-weekend-grid { display: grid; grid-template-columns: repeat(2, minmax(240px, 320px)); gap: 16px; justify-content: start; }
+  .desk-day-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; box-shadow: 0 2px 14px oklch(0.6 0.03 60 / 0.05); }
+  .desk-day-card.is-today { border-color: oklch(0.82 0.06 46); }
+  .desk-day-head { padding: 13px 14px 12px; border-bottom: 1px solid oklch(0.93 0.01 70); }
+  .desk-day-card.is-today .desk-day-head { background: oklch(0.97 0.02 50); }
+  .desk-day-head-row { display: flex; align-items: center; gap: 7px; margin-bottom: 9px; }
+  .desk-day-name { font-size: 15px; font-weight: 700; color: oklch(0.32 0.02 56); }
+  .desk-today-badge { font-size: 9px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--label-color); background: oklch(0.93 0.04 44); border-radius: 999px; padding: 2px 6px; }
+  .desk-day-counter { margin-left: auto; font-size: 11px; font-weight: 600; color: oklch(0.56 0.018 58); }
+  .desk-day-bar { height: 4px; border-radius: 999px; background: oklch(0.93 0.012 72); overflow: hidden; }
+  .desk-day-bar-fill { height: 100%; border-radius: 999px; background: var(--bar-accent); transition: width 0.3s ease; }
+  .desk-task-row { width: 100%; display: flex; align-items: flex-start; gap: 9px; text-align: left; border: none; border-bottom: 1px solid oklch(0.955 0.006 72); cursor: pointer; padding: 9px 11px; transition: background 0.15s ease; background: transparent; }
+  .desk-task-row:hover { background: oklch(0.97 0.01 74); }
+  .desk-task-row.checked { background: var(--cat-light); }
+  .desk-task-row .task-strip { width: 3px; align-self: stretch; border-radius: 2px; flex-shrink: 0; }
+  .desk-task-row .task-info { flex: 1; min-width: 0; }
+  .desk-task-row .task-time { font-size: 10px; font-weight: 600; color: oklch(0.54 0.04 52); letter-spacing: 0.01em; }
+  .desk-task-row .task-title { font-size: 13.5px; font-weight: 600; color: oklch(0.3 0.024 52); margin-top: 1px; line-height: 1.2; }
+  .desk-task-row.checked .task-title { text-decoration: line-through; color: oklch(0.55 0.02 58); }
+  .desk-task-row .task-note { font-size: 10px; color: oklch(0.56 0.025 52); margin-top: 2px; line-height: 1.25; }
+  .desk-task-row .task-check { flex: none; width: 22px; height: 22px; border-radius: 7px; border: 1.5px solid oklch(0.85 0.012 72); background: transparent; display: flex; align-items: center; justify-content: center; margin-top: 1px; color: oklch(0.99 0.005 80); font-size: 13px; font-weight: 700; }
+  .desk-task-row.checked .task-check { background: var(--cat-dot); border-color: var(--cat-dot); }
+  .desk-day-footer { padding: 11px 13px 12px; background: var(--footer-bg); border-top: 1px solid oklch(0.92 0.012 68); display: flex; flex-direction: column; gap: 5px; }
+  .desk-cat-row { display: flex; align-items: center; justify-content: space-between; }
+  .desk-cat-left { display: flex; align-items: center; gap: 6px; font-size: 11px; color: oklch(0.5 0.02 58); font-weight: 500; }
+  .desk-cat-dot { width: 7px; height: 7px; border-radius: 2px; }
+  .desk-cat-value { font-size: 12.5px; font-weight: 700; color: oklch(0.34 0.02 56); white-space: nowrap; padding-left: 8px; }
+  .desk-cat-value.met { color: var(--green); }
+  .desk-nav { display: flex; gap: 12px; margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--border); }
+  .desk-nav-btn { padding: 8px 20px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); font-size: 13px; font-weight: 600; color: var(--text2); cursor: pointer; }
+  .desk-nav-btn.active { background: oklch(0.3 0.022 55); color: #fff; border-color: oklch(0.3 0.022 55); }
+  .desk-extra-panel { margin-top: 20px; }
+  .desk-stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .desk-stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; box-shadow: 0 1px 3px oklch(0.7 0.02 60 / 0.06); }
+  .desk-stat-card h3 { font-size: 14px; font-weight: 700; margin-bottom: 12px; }
+  .desk-stat-card.full { grid-column: 1 / -1; }
 }
 
-/* ─── Day Header ─── */
-.day-header {
-  display: flex; align-items: center; justify-content: space-between;
-  margin-bottom: 12px;
-}
-.day-header-left { display: flex; align-items: center; gap: 10px; }
-.day-name {
-  font-family: 'Newsreader', Georgia, serif;
-  font-size: 28px; font-weight: 500; color: var(--heading);
-}
-.today-badge {
-  font-size: 10px; font-weight: 700; letter-spacing: 0.1em;
-  text-transform: uppercase; color: var(--label-color);
-  background: oklch(0.95 0.03 42); padding: 3px 8px; border-radius: 6px;
-}
-.day-counter {
-  font-size: 16px; font-weight: 600; color: var(--text2);
-}
+/* ═══ MOBILE (< 800px) ═══ */
+@media (max-width: 799px) { .desktop-view { display: none !important; } .mobile-view { display: block; } body { padding-bottom: 70px; } }
 
-/* ─── Progress bar ─── */
-.progress-bar-wrap {
-  height: 4px; background: oklch(0.93 0.012 72);
-  border-radius: 3px; margin-bottom: 16px; overflow: hidden;
-}
-.progress-bar-fill {
-  height: 100%; border-radius: 3px;
-  background: var(--accent); transition: width 0.4s ease;
-}
+.mob-day-card { background: var(--card); border-radius: 20px; border: 1px solid var(--border); max-width: 420px; margin: 16px auto; padding: 20px 16px 24px; box-shadow: 0 1px 3px oklch(0.7 0.02 60 / 0.06); }
+.mob-day-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.mob-day-header-left { display: flex; align-items: center; gap: 10px; }
+.mob-day-name { font-family: 'Newsreader', Georgia, serif; font-size: 28px; font-weight: 500; color: var(--heading); }
+.mob-today-badge { font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--label-color); background: oklch(0.95 0.03 42); padding: 3px 8px; border-radius: 6px; }
+.mob-counter { font-size: 16px; font-weight: 600; color: var(--text2); }
+.mob-bar-wrap { height: 4px; background: oklch(0.93 0.012 72); border-radius: 3px; margin-bottom: 16px; overflow: hidden; }
+.mob-bar-fill { height: 100%; border-radius: 3px; background: var(--accent); transition: width 0.4s ease; }
+.mob-task-list { display: flex; flex-direction: column; }
+.mob-task-row { display: flex; align-items: center; gap: 12px; padding: 9px 11px; border-radius: 8px; cursor: pointer; transition: background 0.15s ease; user-select: none; }
+.mob-task-row:active { background: oklch(0.95 0.012 72); }
+.mob-task-row.checked { background: var(--cat-light); }
+.mob-task-row .task-strip { width: 4px; align-self: stretch; border-radius: 3px; flex-shrink: 0; }
+.mob-task-row .task-info { flex: 1; min-width: 0; }
+.mob-task-row .task-time { font-size: 10px; font-weight: 600; color: oklch(0.54 0.04 52); letter-spacing: 0.03em; margin-bottom: 2px; }
+.mob-task-row .task-title { font-size: 14px; font-weight: 600; color: oklch(0.3 0.024 52); }
+.mob-task-row.checked .task-title { text-decoration: line-through; color: oklch(0.55 0.02 58); }
+.mob-task-row .task-note { font-size: 11px; color: oklch(0.56 0.018 58); margin-top: 1px; }
+.mob-task-row .task-check { width: 24px; height: 24px; border-radius: 7px; border: 2px solid oklch(0.85 0.012 72); flex-shrink: 0; display: flex; align-items: center; justify-content: center; color: oklch(0.99 0.005 80); font-size: 14px; font-weight: 700; }
+.mob-task-row.checked .task-check { background: var(--cat-dot); border-color: var(--cat-dot); }
 
-/* ─── Task rows ─── */
-.task-list { display: flex; flex-direction: column; gap: 0; }
-.task-row {
-  display: flex; align-items: center; gap: 12px;
-  padding: 9px 11px; border-radius: 8px;
-  cursor: pointer; transition: background 0.15s ease;
-  user-select: none; position: relative; overflow: hidden;
-}
-.task-row:hover { background: oklch(0.97 0.01 74); }
-.task-row:active { background: oklch(0.95 0.012 72); }
-
-/* Left color strip */
-.task-strip {
-  width: 4px; align-self: stretch; border-radius: 3px; flex-shrink: 0;
-}
-
-/* Task content: time on top, title, note */
-.task-info { flex: 1; min-width: 0; }
-.task-time {
-  font-size: 10px; font-weight: 600; color: oklch(0.54 0.04 52);
-  letter-spacing: 0.03em; margin-bottom: 2px;
-}
-.task-title {
-  font-size: 14px; font-weight: 600; color: oklch(0.3 0.024 52);
-  transition: all 0.15s;
-}
-.task-note {
-  font-size: 11px; color: oklch(0.56 0.018 58); margin-top: 1px;
-}
-
-/* Checkbox on the right */
-.task-check {
-  width: 24px; height: 24px; border-radius: 7px;
-  border: 2px solid oklch(0.85 0.012 72); flex-shrink: 0;
-  display: flex; align-items: center; justify-content: center;
-  transition: all 0.15s; color: oklch(0.99 0.005 80); font-size: 14px; font-weight: 700;
-}
-
-/* Checked state */
-.task-row.checked { background: var(--cat-light); }
-.task-row.checked .task-title { text-decoration: line-through; color: oklch(0.55 0.02 58); }
-.task-row.checked .task-time { color: oklch(0.6 0.02 60); }
-.task-row.checked .task-note { color: oklch(0.65 0.015 60); }
-.task-row.checked .task-check {
-  background: var(--cat-dot); border-color: var(--cat-dot);
-}
-
-/* Category CSS vars */
 .cat-sleep { --cat-dot: var(--sleep-dot); --cat-light: var(--sleep-fill); }
 .cat-move  { --cat-dot: var(--move-dot);  --cat-light: var(--move-fill); }
 .cat-work  { --cat-dot: var(--work-dot);  --cat-light: var(--work-fill); }
 .cat-food  { --cat-dot: var(--food-dot);  --cat-light: var(--food-fill); }
 .cat-well  { --cat-dot: var(--well-dot);  --cat-light: var(--well-fill); }
 
-/* ─── Category summary at bottom ─── */
-.cat-summary {
-  display: flex; flex-direction: column; gap: 6px;
-  margin-top: 20px; padding-top: 16px;
-  border-top: 1px solid var(--border);
-}
-.cat-header {
-  display: flex; align-items: center; gap: 8px; margin-bottom: 8px;
-}
-.cat-header-spacer { flex: 1; }
-.cat-col-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text3); width: 70px; text-align: right; }
-.cat-row {
-  display: flex; align-items: center; gap: 8px; padding: 3px 0;
-}
-.cat-dot-icon {
-  width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0;
-}
-.cat-label { font-size: 13px; font-weight: 500; color: var(--text2); flex: 1; }
-.cat-achieved { font-size: 13px; font-weight: 700; color: var(--text); width: 70px; text-align: right; }
-.cat-achieved.met { color: oklch(0.5 0.14 150); }
-.cat-target { font-size: 13px; font-weight: 600; color: var(--text3); width: 70px; text-align: right; }
+.mob-cat-summary { display: flex; flex-direction: column; gap: 6px; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border); }
+.mob-cat-header { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+.mob-cat-header-spacer { flex: 1; }
+.mob-col-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text3); width: 70px; text-align: right; }
+.mob-cat-row { display: flex; align-items: center; gap: 8px; padding: 2px 0; }
+.mob-cat-dot { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+.mob-cat-label { font-size: 13px; font-weight: 500; color: var(--text2); flex: 1; }
+.mob-cat-achieved { font-size: 13px; font-weight: 700; color: var(--text); width: 70px; text-align: right; }
+.mob-cat-achieved.met { color: var(--green); }
+.mob-cat-target { font-size: 13px; font-weight: 600; color: var(--text3); width: 70px; text-align: right; }
 
-/* ─── Day navigation ─── */
-.day-nav {
-  display: flex; justify-content: center; gap: 6px;
-  padding: 12px 16px 8px; max-width: 420px; margin: 0 auto;
-}
-.day-nav-btn {
-  flex: 1; padding: 10px 4px; border-radius: 10px; border: 1px solid var(--border);
-  background: var(--card); text-align: center; cursor: pointer;
-  font-size: 12px; font-weight: 600; color: var(--text2);
-  transition: all 0.15s; max-width: 52px;
-}
-.day-nav-btn:active { transform: scale(0.93); }
-.day-nav-btn.active { background: oklch(0.3 0.022 55); color: oklch(0.995 0.004 80); border-color: oklch(0.3 0.022 55); }
-.day-nav-btn.today-marker { border-color: var(--accent); }
-.day-nav-btn .nav-day { display: block; font-size: 10px; font-weight: 500; opacity: 0.7; margin-bottom: 2px; }
-.day-nav-btn .nav-date { display: block; font-size: 14px; font-weight: 700; }
+.mob-day-nav { display: flex; justify-content: center; gap: 6px; padding: 12px 16px 8px; max-width: 420px; margin: 0 auto; }
+.mob-day-nav-btn { flex: 1; padding: 10px 4px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); text-align: center; cursor: pointer; font-size: 12px; font-weight: 600; color: var(--text2); max-width: 52px; }
+.mob-day-nav-btn:active { transform: scale(0.93); }
+.mob-day-nav-btn.active { background: oklch(0.3 0.022 55); color: oklch(0.995 0.004 80); border-color: oklch(0.3 0.022 55); }
+.mob-day-nav-btn.today-marker { border-color: var(--accent); }
+.mob-day-nav-btn .nav-day { display: block; font-size: 10px; font-weight: 500; opacity: 0.7; margin-bottom: 2px; }
+.mob-day-nav-btn .nav-date { display: block; font-size: 14px; font-weight: 700; }
 
-/* ─── Bottom Nav ─── */
-.bottom-nav {
-  position: fixed; bottom: 0; left: 0; right: 0;
-  background: oklch(0.964 0.014 78 / 0.92); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-  border-top: 1px solid var(--border);
-  display: flex; justify-content: space-around; align-items: center;
-  padding: 8px 0 calc(var(--safe-bottom) + 8px); z-index: 100;
-}
-.nav-item {
-  display: flex; flex-direction: column; align-items: center; gap: 2px;
-  font-size: 10px; font-weight: 600; color: var(--text3);
-  cursor: pointer; padding: 4px 16px; border-radius: 8px; transition: color 0.15s;
-}
+.bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: oklch(0.964 0.014 78 / 0.92); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-top: 1px solid var(--border); display: flex; justify-content: space-around; align-items: center; padding: 8px 0 calc(var(--safe-bottom) + 8px); z-index: 100; }
+.nav-item { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 10px; font-weight: 600; color: var(--text3); cursor: pointer; padding: 4px 16px; border-radius: 8px; }
 .nav-item.active { color: var(--accent); }
 .nav-item svg { width: 24px; height: 24px; }
 
-/* ─── Views ─── */
-.view { display: none; padding-bottom: 80px; }
-.view.active { display: block; }
-
-.stats-card {
-  background: var(--card); border: 1px solid var(--border);
-  border-radius: 20px; padding: 16px; margin: 12px 16px;
-  max-width: 420px; margin-left: auto; margin-right: auto;
-  box-shadow: 0 1px 3px oklch(0.7 0.02 60 / 0.06);
-}
-.stats-card h3 { font-size: 14px; font-weight: 700; margin-bottom: 12px; color: var(--text); }
-.stats-header {
-  max-width: 420px; margin: 16px auto 0; padding: 0 16px;
-}
-.stats-header h1 {
-  font-family: 'Newsreader', Georgia, serif;
-  font-size: 28px; font-weight: 500; color: var(--heading);
-}
-.stats-header p { font-size: 13px; color: var(--text2); margin-top: 2px; }
-
+.view { display: none; } .view.active { display: block; }
 .week-row { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--border); }
 .week-row:last-child { border-bottom: none; }
 .week-label { font-size: 12px; font-weight: 600; color: var(--text2); width: 70px; flex-shrink: 0; }
 .week-bar-wrap { flex: 1; height: 20px; background: oklch(0.96 0.01 80); border-radius: 6px; overflow: hidden; }
-.week-bar { height: 100%; border-radius: 6px; transition: width 0.4s ease; min-width: 2px; }
-.week-bar.high { background: var(--well-dot); }
-.week-bar.mid { background: var(--move-dot); }
-.week-bar.low { background: oklch(0.6 0.11 25); }
+.week-bar { height: 100%; border-radius: 6px; min-width: 2px; }
+.week-bar.high { background: var(--well-dot); } .week-bar.mid { background: var(--move-dot); } .week-bar.low { background: oklch(0.6 0.11 25); }
 .week-pct { font-size: 12px; font-weight: 700; width: 36px; text-align: right; flex-shrink: 0; }
-
-.chart-area { width: 100%; height: 160px; position: relative; }
-.chart-area canvas { width: 100%; height: 100%; }
-
-/* ─── Sync View ─── */
-.sync-btn {
-  display: flex; align-items: center; justify-content: center; gap: 8px;
-  width: 100%; padding: 14px; border-radius: 12px;
-  font-size: 15px; font-weight: 600; cursor: pointer;
-  border: 1px solid var(--border); background: var(--card);
-  color: var(--text); transition: all 0.15s; margin-bottom: 8px;
-}
+.chart-area { width: 100%; height: 160px; } .chart-area canvas { width: 100%; height: 100%; }
+.sync-btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 14px; border-radius: 12px; font-size: 15px; font-weight: 600; cursor: pointer; border: 1px solid var(--border); background: var(--card); color: var(--text); margin-bottom: 8px; }
 .sync-btn:active { transform: scale(0.97); }
 .sync-btn.primary { background: oklch(0.3 0.022 55); color: #fff; border-color: oklch(0.3 0.022 55); }
 .sync-info { font-size: 13px; color: var(--text2); text-align: center; margin: 12px 0; line-height: 1.5; }
-
-.toast {
-  position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%) translateY(20px);
-  background: var(--text); color: #fff; padding: 10px 20px; border-radius: 10px;
-  font-size: 14px; font-weight: 600; opacity: 0; transition: all 0.3s;
-  z-index: 200; pointer-events: none;
-}
+.toast { position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%) translateY(20px); background: var(--text); color: #fff; padding: 10px 20px; border-radius: 10px; font-size: 14px; font-weight: 600; opacity: 0; transition: all 0.3s; z-index: 200; pointer-events: none; }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-@media (min-width: 600px) {
-  .bottom-nav { max-width: 460px; left: 50%; transform: translateX(-50%); border-radius: 16px 16px 0 0; }
-}
+.mob-stats-card { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 16px; margin: 12px 16px; max-width: 420px; margin-left: auto; margin-right: auto; box-shadow: 0 1px 3px oklch(0.7 0.02 60 / 0.06); }
+.mob-stats-card h3 { font-size: 14px; font-weight: 700; margin-bottom: 12px; }
+.mob-stats-header { max-width: 420px; margin: 16px auto 0; padding: 0 16px; }
+.mob-stats-header h1 { font-family: 'Newsreader', Georgia, serif; font-size: 28px; font-weight: 500; color: var(--heading); }
+.mob-stats-header p { font-size: 13px; color: var(--text2); margin-top: 2px; }
 </style>
 </head>
 <body>
 
-<!-- ═══ TODAY VIEW ═══ -->
-<div id="view-today" class="view active">
-  <div class="day-nav" id="day-nav"></div>
-  <div class="day-card" id="day-card"></div>
-</div>
+<!-- DESKTOP -->
+<div class="desktop-view"><div class="page-wrap" id="desktop-root"></div></div>
 
-<!-- ═══ STATS VIEW ═══ -->
-<div id="view-stats" class="view">
-  <div class="stats-header"><h1>Progress</h1><p>Completion % across weeks</p></div>
-  <div class="stats-card"><h3>Weekly Trend</h3><div class="chart-area"><canvas id="trend-chart"></canvas></div></div>
-  <div class="stats-card"><h3>This Week</h3><div id="this-week-bars"></div></div>
-  <div class="stats-card"><h3>Past Weeks</h3><div id="past-weeks"></div></div>
-</div>
-
-<!-- ═══ SYNC VIEW ═══ -->
-<div id="view-sync" class="view">
-  <div class="stats-header"><h1>Sync</h1><p>Export & import between devices</p></div>
-  <div class="stats-card">
-    <h3>Transfer Data</h3>
-    <p class="sync-info">Export your data on one device, then import on the other to keep them in sync.</p>
-    <button class="sync-btn primary" onclick="exportData()">Export Data</button>
-    <button class="sync-btn" onclick="document.getElementById('import-file').click()">Import Data</button>
-    <input type="file" id="import-file" accept=".json" style="display:none" onchange="importData(event)">
-    <button class="sync-btn" onclick="clearAllData()">Clear All Data</button>
+<!-- MOBILE -->
+<div class="mobile-view">
+  <div id="mob-view-today" class="view active">
+    <div class="mob-day-nav" id="mob-day-nav"></div>
+    <div class="mob-day-card" id="mob-day-card"></div>
   </div>
-  <div class="stats-card">
-    <h3>How to sync</h3>
-    <p class="sync-info" style="text-align:left">
-      1. On your main device, tap <strong>Export Data</strong><br>
-      2. Send the JSON file to your other device (AirDrop, email, etc.)<br>
-      3. On the other device, tap <strong>Import Data</strong> and select the file<br><br>
-      Import merges data — it won't overwrite days you've already tracked on the other device.
-    </p>
+  <div id="mob-view-stats" class="view">
+    <div class="mob-stats-header"><h1>Progress</h1><p>Completion % across weeks</p></div>
+    <div class="mob-stats-card"><h3>Weekly Trend</h3><div class="chart-area"><canvas id="mob-trend-chart"></canvas></div></div>
+    <div class="mob-stats-card"><h3>This Week</h3><div id="mob-this-week-bars"></div></div>
+    <div class="mob-stats-card"><h3>Past Weeks</h3><div id="mob-past-weeks"></div></div>
   </div>
-</div>
-
-<!-- ═══ Bottom Nav ═══ -->
-<div class="bottom-nav">
-  <div class="nav-item active" onclick="switchView('today')">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
-    <span>Today</span>
+  <div id="mob-view-sync" class="view">
+    <div class="mob-stats-header"><h1>Sync</h1><p>Export & import between devices</p></div>
+    <div class="mob-stats-card">
+      <h3>Transfer Data</h3>
+      <p class="sync-info">Export your data on one device, then import on the other.</p>
+      <button class="sync-btn primary" onclick="exportData()">Export Data</button>
+      <button class="sync-btn" onclick="document.getElementById('import-file').click()">Import Data</button>
+      <input type="file" id="import-file" accept=".json" style="display:none" onchange="importData(event)">
+      <button class="sync-btn" onclick="clearAllData()">Clear All Data</button>
+    </div>
+    <div class="mob-stats-card">
+      <h3>How to sync</h3>
+      <p class="sync-info" style="text-align:left">1. Tap <strong>Export Data</strong><br>2. Send JSON to other device (AirDrop, email)<br>3. Tap <strong>Import Data</strong> on the other device<br><br>Import merges — won't overwrite existing data.</p>
+    </div>
   </div>
-  <div class="nav-item" onclick="switchView('stats')">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
-    <span>Progress</span>
-  </div>
-  <div class="nav-item" onclick="switchView('sync')">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12l1.5-1.5M4 12l1.5 1.5M4 12h8"/><path d="M20 12l-1.5-1.5M20 12l-1.5 1.5M20 12h-8"/><rect x="2" y="4" width="20" height="16" rx="2"/></svg>
-    <span>Sync</span>
+  <div class="bottom-nav">
+    <div class="nav-item active" onclick="switchMobView('today')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg><span>Today</span></div>
+    <div class="nav-item" onclick="switchMobView('stats')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 20V10M12 20V4M6 20v-6"/></svg><span>Progress</span></div>
+    <div class="nav-item" onclick="switchMobView('sync')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12l1.5-1.5M4 12l1.5 1.5M4 12h8"/><path d="M20 12l-1.5-1.5M20 12l-1.5 1.5M20 12h-8"/><rect x="2" y="4" width="20" height="16" rx="2"/></svg><span>Sync</span></div>
   </div>
 </div>
 
 <div class="toast" id="toast"></div>
 
 <script>
-// ─── Category config (matching original) ───
 const CATS = {
-  sleep: { label: 'Sleep',     dot: '--sleep-dot', fill: '--sleep-fill' },
-  move:  { label: 'Exercise',  dot: '--move-dot',  fill: '--move-fill' },
-  food:  { label: 'Food',      dot: '--food-dot',  fill: '--food-fill' },
-  well:  { label: 'Wellbeing', dot: '--well-dot',  fill: '--well-fill' },
-  work:  { label: 'Work',      dot: '--work-dot',  fill: '--work-fill' },
+  sleep:{label:'Sleep',dotVar:'--sleep-dot'}, move:{label:'Exercise',dotVar:'--move-dot'},
+  food:{label:'Food',dotVar:'--food-dot'}, well:{label:'Wellbeing',dotVar:'--well-dot'},
+  work:{label:'Work',dotVar:'--work-dot'},
 };
-
-// All times in 24-hour for correct sorting; displayed in 12-hour
 const WEEKDAY_ROWS = [
-  { id: 'wake',        time: '06:30',           title: 'Wake up',          cat: 'sleep' },
-  { id: 'commute_am',  time: '07:00 – 08:00',   title: 'Travel to work',   note: 'cycle ⇄ walk · alternate', cat: 'move' },
-  { id: 'weights',     time: '08:00 – 08:30',   title: 'Weights',          cat: 'move', days: [2, 4] },
-  { id: 'breakfast',   time: '08:30 – 09:00',   title: 'Breakfast',        cat: 'food' },
-  { id: 'work_am',     time: '09:00 – 13:00',   title: 'Work',             note: 'morning', cat: 'work', timeByDay: { 0: '09:00 – 12:00', 1: '09:00 – 12:00', 3: '09:00 – 12:00', 4: '10:00 – 13:00' } },
-  { id: 'yoga_mon',    time: '12:00 – 13:00',   title: 'Yoga',             cat: 'move', days: [0] },
-  { id: 'pilates_fri', time: '09:00 – 10:00',   title: 'Pilates',          cat: 'move', days: [4] },
-  { id: 'pilates_mid', time: '12:00 – 12:45',   title: 'Pilates',          cat: 'move', days: [1, 3] },
-  { id: 'lunch',       time: '13:00 – 13:30',   title: 'Lunch',            cat: 'food' },
-  { id: 'work_pm',     time: '13:30 – 18:00',   title: 'Work',             note: 'afternoon', cat: 'work', timeByDay: { 0: '13:30 – 17:00', 2: '13:30 – 15:00' } },
-  { id: 'pt_wed',      time: '15:15 – 16:00',   title: 'Personal trainer', cat: 'move', days: [2] },
-  { id: 'work_pm2',    time: '16:00 – 18:00',   title: 'Work',             note: 'resumed', cat: 'work', days: [2] },
-  { id: 'therapy_mon', time: '17:00 – 18:00',   title: 'Therapy',          cat: 'well', days: [0] },
-  { id: 'commute_pm',  time: '18:00 – 19:00',   title: 'Travel home',      note: 'walk ⇄ cycle · alternate', cat: 'move' },
-  { id: 'dinner',      time: '19:00 – 19:30',   title: 'Dinner',           cat: 'food' },
-  { id: 'shower',      time: '19:30 – 20:00',   title: 'Shower',           cat: 'well' },
-  { id: 'relax',       time: '20:00 – 22:00',   title: 'Relax',            note: 'read · music · meditate · tv · stretch', cat: 'well' },
-  { id: 'bed',         time: '22:00 – 22:20',   title: 'Bedtime reading',  note: 'no phone', cat: 'well' },
+  {id:'wake',time:'06:30',title:'Wake up',cat:'sleep'},
+  {id:'commute_am',time:'07:00 – 08:00',title:'Travel to work',note:'cycle ⇄ walk · alternate',cat:'move'},
+  {id:'weights',time:'08:00 – 08:30',title:'Weights',cat:'move',days:[2,4]},
+  {id:'breakfast',time:'08:30 – 09:00',title:'Breakfast',cat:'food'},
+  {id:'work_am',time:'09:00 – 13:00',title:'Work',note:'morning',cat:'work',timeByDay:{0:'09:00 – 12:00',1:'09:00 – 12:00',3:'09:00 – 12:00',4:'10:00 – 13:00'}},
+  {id:'yoga_mon',time:'12:00 – 13:00',title:'Yoga',cat:'move',days:[0]},
+  {id:'pilates_mid',time:'12:00 – 12:45',title:'Pilates',cat:'move',days:[1,3]},
+  {id:'pilates_fri',time:'09:00 – 10:00',title:'Pilates',cat:'move',days:[4]},
+  {id:'lunch',time:'13:00 – 13:30',title:'Lunch',cat:'food'},
+  {id:'work_pm',time:'13:30 – 18:00',title:'Work',note:'afternoon',cat:'work',timeByDay:{0:'13:30 – 17:00',2:'13:30 – 15:00'}},
+  {id:'pt_wed',time:'15:15 – 16:00',title:'Personal trainer',cat:'move',days:[2]},
+  {id:'work_pm2',time:'16:00 – 18:00',title:'Work',note:'resumed',cat:'work',days:[2]},
+  {id:'therapy_mon',time:'17:00 – 18:00',title:'Therapy',cat:'well',days:[0]},
+  {id:'commute_pm',time:'18:00 – 19:00',title:'Travel home',note:'walk ⇄ cycle · alternate',cat:'move'},
+  {id:'dinner',time:'19:00 – 19:30',title:'Dinner',cat:'food'},
+  {id:'shower',time:'19:30 – 20:00',title:'Shower',cat:'well'},
+  {id:'relax',time:'20:00 – 22:00',title:'Relax',note:'read · music · meditate · tv · stretch',cat:'well'},
+  {id:'bed',time:'22:00 – 22:20',title:'Bedtime reading',note:'no phone',cat:'well'},
 ];
-
 const WEEKEND_ROWS = [
-  { id: 'we_wake',      time: '08:00',           title: 'Wake up',               cat: 'sleep' },
-  { id: 'we_breakfast', time: '08:00 – 08:30',   title: 'Breakfast',             cat: 'food' },
-  { id: 'we_laundry',   time: '08:30 – 09:00',   title: 'Laundry & tidy up',     cat: 'work' },
-  { id: 'we_free_am',   time: '09:00 – 12:00',   title: 'Free time',             cat: 'well' },
-  { id: 'we_exercise',  time: '12:00 – 13:00',   title: 'Exercise & meditation', cat: 'move' },
-  { id: 'we_lunch',     time: '13:00 – 13:30',   title: 'Lunch',                 cat: 'food' },
-  { id: 'we_free_pm',   time: '13:30 – 16:00',   title: 'Afternoon free time',   note: 'reading · balance board · music · work catch-up', cat: 'well' },
-  { id: 'we_walk',      time: '16:00 – 17:00',   title: 'Walk outside',          cat: 'move' },
-  { id: 'we_planning',  time: '17:00 – 18:00',   title: 'Weekly planning & admin', cat: 'work' },
-  { id: 'we_dinner',    time: '18:00 – 19:00',   title: 'Dinner',                cat: 'food' },
-  { id: 'we_shower',    time: '19:00 – 19:30',   title: 'Shower',                cat: 'well' },
-  { id: 'we_relax',     time: '19:30 – 22:00',   title: 'Relax',                 note: 'tv · reading · meditation', cat: 'well' },
-  { id: 'we_bed',       time: '22:00 – 22:20',   title: 'Bedtime reading',       note: 'then sleep', cat: 'well' },
+  {id:'we_wake',time:'08:00',title:'Wake up',cat:'sleep'},
+  {id:'we_breakfast',time:'08:00 – 08:30',title:'Breakfast',cat:'food'},
+  {id:'we_laundry',time:'08:30 – 09:00',title:'Laundry & tidy up',cat:'work'},
+  {id:'we_free_am',time:'09:00 – 12:00',title:'Free time',cat:'well'},
+  {id:'we_exercise',time:'12:00 – 13:00',title:'Exercise & meditation',cat:'move'},
+  {id:'we_lunch',time:'13:00 – 13:30',title:'Lunch',cat:'food'},
+  {id:'we_free_pm',time:'13:30 – 16:00',title:'Afternoon free time',note:'reading · balance board · music · work catch-up',cat:'well'},
+  {id:'we_walk',time:'16:00 – 17:00',title:'Walk outside',cat:'move'},
+  {id:'we_planning',time:'17:00 – 18:00',title:'Weekly planning & admin',cat:'work'},
+  {id:'we_dinner',time:'18:00 – 19:00',title:'Dinner',cat:'food'},
+  {id:'we_shower',time:'19:00 – 19:30',title:'Shower',cat:'well'},
+  {id:'we_relax',time:'19:30 – 22:00',title:'Relax',note:'tv · reading · meditation',cat:'well'},
+  {id:'we_bed',time:'22:00 – 22:20',title:'Bedtime reading',note:'then sleep',cat:'well'},
 ];
+const DAY_NAMES=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const STORAGE_KEY='ian-routine-v2';
 
-const DAY_NAMES = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
-const DAY_FULL = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
-const STORAGE_KEY = 'ian-routine-v2';
+let state=loadState(), selectedDate=todayStr(), mobView='today';
 
-// ─── State ───
-let state = loadState();
-let selectedDate = todayStr();
-let currentView = 'today';
+function todayStr(){const d=new Date();return dateStr(d);}
+function dateStr(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function dayOfWeek(ds){return(new Date(ds+'T12:00:00').getDay()+6)%7;}
+function getWeekStart(ds){const d=new Date(ds+'T12:00:00');d.setDate(d.getDate()-((d.getDay()+6)%7));return dateStr(d);}
+function getWeekDates(s){const r=[],d=new Date(s+'T12:00:00');for(let i=0;i<7;i++){r.push(dateStr(d));d.setDate(d.getDate()+1);}return r;}
+function loadState(){try{return JSON.parse(localStorage.getItem(STORAGE_KEY))||{days:{}};}catch{return{days:{}};}}
+function saveState(){localStorage.setItem(STORAGE_KEY,JSON.stringify(state));}
+function getTasksForDay(dow){return(dow>=5?WEEKEND_ROWS:WEEKDAY_ROWS).filter(r=>!r.days||r.days.includes(dow));}
+function getDayChecked(ds){return state.days[ds]||{};}
+function toggleTask(ds,tid){if(!state.days[ds])state.days[ds]={};state.days[ds][tid]=!state.days[ds][tid];if(!state.days[ds][tid])delete state.days[ds][tid];saveState();render();}
+function resetAllWeek(){if(!confirm('Reset all tasks this week?'))return;getWeekDates(getWeekStart(todayStr())).forEach(ds=>delete state.days[ds]);saveState();render();}
+function getDayCompletion(ds){const t=getTasksForDay(dayOfWeek(ds)),c=getDayChecked(ds),done=t.filter(x=>c[x.id]).length;return{done,total:t.length,pct:t.length?Math.round(done/t.length*100):0};}
+function getWeekCompletion(ws){let d=0,t=0;getWeekDates(ws).forEach(ds=>{const c=getDayCompletion(ds);d+=c.done;t+=c.total;});return{done:d,total:t,pct:t?Math.round(d/t*100):0};}
 
-function todayStr() { const d = new Date(); return dateStr(d); }
-function dateStr(d) { return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
-function dayOfWeek(ds) { const d = new Date(ds + 'T12:00:00'); return (d.getDay() + 6) % 7; }
-function getWeekStart(ds) { const d = new Date(ds + 'T12:00:00'); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return dateStr(d); }
-function getWeekDates(s) { const dates = [], d = new Date(s + 'T12:00:00'); for (let i=0;i<7;i++) { dates.push(dateStr(d)); d.setDate(d.getDate()+1); } return dates; }
-function loadState() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || { days: {} }; } catch { return { days: {} }; } }
-function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+function parseStartMins(t,dow){const s=(t.timeByDay&&t.timeByDay[dow])||t.time,m=s.match(/^(\d{1,2}):(\d{2})/);return m?parseInt(m[1])*60+parseInt(m[2]):0;}
+function to12h(t24){return t24.replace(/\d{1,2}:\d{2}/g,m=>{let[h,mi]=m.split(':').map(Number);if(h===0)return'12:'+String(mi).padStart(2,'0');if(h<=12)return h+':'+String(mi).padStart(2,'0');return(h-12)+':'+String(mi).padStart(2,'0');});}
+function durMins(s){const p=s.split('–');if(p.length!==2)return 0;const f=x=>{const q=x.trim().split(':');return parseInt(q[0])*60+parseInt(q[1]||0);};const a=f(p[0]),b=f(p[1]);return b>a?b-a:0;}
+function fmtDur(m){if(m<=0)return'—';const h=Math.floor(m/60),r=m%60;return h&&r?h+'h '+r+'m':h?h+'h':r+'m';}
 
-function getTasksForDay(dow) {
-  const rows = dow >= 5 ? WEEKEND_ROWS : WEEKDAY_ROWS;
-  return rows.filter(r => !r.days || r.days.includes(dow));
-}
-function getDayChecked(ds) { return state.days[ds] || {}; }
-
-function toggleTask(ds, taskId) {
-  if (!state.days[ds]) state.days[ds] = {};
-  state.days[ds][taskId] = !state.days[ds][taskId];
-  if (!state.days[ds][taskId]) delete state.days[ds][taskId];
-  saveState(); renderToday();
-}
-function resetDay() {
-  if (confirm('Reset all tasks for this day?')) { delete state.days[selectedDate]; saveState(); renderToday(); }
-}
-
-function getDayCompletion(ds) {
-  const tasks = getTasksForDay(dayOfWeek(ds));
-  const checked = getDayChecked(ds);
-  const done = tasks.filter(t => checked[t.id]).length;
-  return { done, total: tasks.length, pct: tasks.length ? Math.round(done / tasks.length * 100) : 0 };
+function getCatStats(tasks,checked,dow){
+  const target={},achieved={};
+  tasks.forEach(t=>{const ts=(t.timeByDay&&t.timeByDay[dow])||t.time,mins=durMins(ts);target[t.cat]=(target[t.cat]||0)+mins;if(checked[t.id])achieved[t.cat]=(achieved[t.cat]||0)+mins;});
+  const sb=dow<5?490:580,wk=dow<5?'wake':'we_wake',bk=dow<5?'bed':'we_bed';
+  target.sleep=(target.sleep||0)+sb;
+  if(checked[wk]&&checked[bk])achieved.sleep=(achieved.sleep||0)+sb;
+  return{target,achieved};
 }
 
-function getWeekCompletion(ws) {
-  const dates = getWeekDates(ws);
-  let totalDone = 0, totalTasks = 0;
-  dates.forEach(ds => { const c = getDayCompletion(ds); totalDone += c.done; totalTasks += c.total; });
-  return { done: totalDone, total: totalTasks, pct: totalTasks ? Math.round(totalDone / totalTasks * 100) : 0 };
+function buildTaskRow(t,ds,dow,checked,cls){
+  const isC=!!checked[t.id],time12=to12h((t.timeByDay&&t.timeByDay[dow])||t.time);
+  return`<div class="${cls} cat-${t.cat}${isC?' checked':''}" onclick="toggleTask('${ds}','${t.id}')"><div class="task-strip" style="background:var(--${t.cat}-dot)"></div><div class="task-info"><div class="task-time">${time12}</div><div class="task-title">${t.title}</div>${t.note?`<div class="task-note">${t.note}</div>`:''}</div><div class="task-check">${isC?'✓':''}</div></div>`;
 }
 
-// ─── Time helpers ───
-function parseStartMins(t, dow) {
-  const timeStr = (t.timeByDay && t.timeByDay[dow]) || t.time;
-  const m = timeStr.match(/^(\d{1,2}):(\d{2})/);
-  return m ? parseInt(m[1]) * 60 + parseInt(m[2]) : 0;
-}
+// ═══ DESKTOP ═══
+function renderDesktop(){
+  const today=todayStr(),ws=getWeekStart(today),weekDates=getWeekDates(ws),wc=getWeekCompletion(ws);
+  const catOrder=['work','move','well','sleep'];
 
-// Convert 24h time string to 12h display (like the original)
-function to12h(t24) {
-  return t24.replace(/\d{1,2}:\d{2}/g, match => {
-    let [h, m] = match.split(':').map(Number);
-    if (h === 0) return '12:' + String(m).padStart(2,'0');
-    if (h <= 12) return h + ':' + String(m).padStart(2,'0');
-    return (h - 12) + ':' + String(m).padStart(2,'0');
-  });
-}
-
-// Calculate duration in minutes from a time range like "09:00 – 13:00"
-function durMins(timeStr) {
-  const parts = timeStr.split('–');
-  if (parts.length !== 2) return 0;
-  const parse = s => { const p = s.trim().split(':'); return parseInt(p[0]) * 60 + parseInt(p[1] || 0); };
-  const s = parse(parts[0]), e = parse(parts[1]);
-  return e > s ? e - s : 0;
-}
-
-function fmtDur(mins) {
-  if (mins <= 0) return '—';
-  const h = Math.floor(mins / 60), m = mins % 60;
-  if (h && m) return h + 'h ' + m + 'm';
-  return h ? h + 'h' : m + 'm';
-}
-
-// ─── Render: Today ───
-function renderToday() {
-  const dow = dayOfWeek(selectedDate);
-  const tasks = getTasksForDay(dow);
-  const checked = getDayChecked(selectedDate);
-  const comp = getDayCompletion(selectedDate);
-  const isToday = selectedDate === todayStr();
-
-  // Sort by start time
-  const sorted = [...tasks].sort((a, b) => parseStartMins(a, dow) - parseStartMins(b, dow));
-
-  // Day nav tabs
-  const weekDates = getWeekDates(getWeekStart(selectedDate));
-  document.getElementById('day-nav').innerHTML = weekDates.map(ds => {
-    const d = new Date(ds + 'T12:00:00');
-    const active = ds === selectedDate;
-    const isTod = ds === todayStr();
-    return `<div class="day-nav-btn${active ? ' active' : ''}${isTod ? ' today-marker' : ''}" onclick="selectDay('${ds}')">
-      <span class="nav-day">${DAY_NAMES[(d.getDay()+6)%7]}</span>
-      <span class="nav-date">${d.getDate()}</span>
-    </div>`;
-  }).join('');
-
-  // Calculate category target totals (all tasks) and achieved (only checked tasks)
-  const catTarget = {};
-  const catAchieved = {};
-  sorted.forEach(t => {
-    const timeStr = (t.timeByDay && t.timeByDay[dow]) || t.time;
-    const mins = durMins(timeStr);
-    if (!catTarget[t.cat]) catTarget[t.cat] = 0;
-    if (!catAchieved[t.cat]) catAchieved[t.cat] = 0;
-    catTarget[t.cat] += mins;
-    if (checked[t.id]) catAchieved[t.cat] += mins;
-  });
-  // Sleep: from bedtime to wake (assume 10:20pm to 6:30am = 8h10m for weekdays, 10:20pm to 8:00am for weekends)
-  const sleepBonus = dow < 5 ? 490 : 580;
-  catTarget.sleep = (catTarget.sleep || 0) + sleepBonus;
-  // If wake + bed are both checked, count the overnight sleep as achieved
-  const wakeId = dow < 5 ? 'wake' : 'we_wake';
-  const bedId = dow < 5 ? 'bed' : 'we_bed';
-  if (checked[wakeId] && checked[bedId]) catAchieved.sleep = (catAchieved.sleep || 0) + sleepBonus;
-
-  // Build card HTML
-  const dayLabel = DAY_NAMES[dow];
-  const taskRows = sorted.map(t => {
-    const isC = !!checked[t.id];
-    const time12 = to12h((t.timeByDay && t.timeByDay[dow]) || t.time);
-    return `<div class="task-row cat-${t.cat}${isC ? ' checked' : ''}" onclick="toggleTask('${selectedDate}','${t.id}')">
-      <div class="task-strip" style="background:var(--${t.cat}-dot)"></div>
-      <div class="task-info">
-        <div class="task-time">${time12}</div>
-        <div class="task-title">${t.title}</div>
-        ${t.note ? `<div class="task-note">${t.note}</div>` : ''}
-      </div>
-      <div class="task-check">${isC ? '✓' : ''}</div>
-    </div>`;
-  }).join('');
-
-  // Category summary rows with achieved vs target
-  const catOrder = ['work', 'move', 'well', 'sleep'];
-  const catSummaryHeader = `<div class="cat-header">
-    <div class="cat-dot-icon" style="background:transparent"></div>
-    <div class="cat-header-spacer"></div>
-    <div class="cat-col-label">Achieved</div>
-    <div class="cat-col-label">Target</div>
-  </div>`;
-  const catSummary = catSummaryHeader + catOrder
-    .filter(c => catTarget[c])
-    .map(c => {
-      const achieved = catAchieved[c] || 0;
-      const target = catTarget[c] || 0;
-      const isMet = achieved >= target && target > 0;
-      return `<div class="cat-row">
-        <div class="cat-dot-icon" style="background:var(--${c}-dot)"></div>
-        <div class="cat-label">${CATS[c].label}</div>
-        <div class="cat-achieved${isMet ? ' met' : ''}">${achieved > 0 ? fmtDur(achieved) : '—'}</div>
-        <div class="cat-target">${fmtDur(target)}</div>
-      </div>`;
+  function buildDayCol(ds){
+    const dow=dayOfWeek(ds),tasks=getTasksForDay(dow),checked=getDayChecked(ds),comp=getDayCompletion(ds);
+    const sorted=[...tasks].sort((a,b)=>parseStartMins(a,dow)-parseStartMins(b,dow));
+    const isToday=ds===today,{target,achieved}=getCatStats(sorted,checked,dow);
+    const rows=sorted.map(t=>buildTaskRow(t,ds,dow,checked,'desk-task-row')).join('');
+    const footer=catOrder.filter(c=>target[c]).map(c=>{
+      const a=achieved[c]||0,tgt=target[c]||0,met=a>=tgt&&tgt>0;
+      return`<div class="desk-cat-row"><span class="desk-cat-left"><span class="desk-cat-dot" style="background:var(--${c}-dot)"></span>${CATS[c].label}</span><span class="desk-cat-value${met?' met':''}">${a>0?fmtDur(a):'—'} / ${fmtDur(tgt)}</span></div>`;
     }).join('');
-
-  document.getElementById('day-card').innerHTML = `
-    <div class="day-header">
-      <div class="day-header-left">
-        <div class="day-name">${dayLabel}</div>
-        ${isToday ? '<div class="today-badge">TODAY</div>' : ''}
-      </div>
-      <div class="day-counter">${comp.done}/${comp.total}</div>
-    </div>
-    <div class="progress-bar-wrap">
-      <div class="progress-bar-fill" style="width:${comp.pct}%"></div>
-    </div>
-    <div class="task-list">${taskRows}</div>
-    <div class="cat-summary">${catSummary}</div>
-  `;
-
-  // Archive
-  if (!state._archive) state._archive = {};
-  state._archive[selectedDate] = comp.pct;
-  saveState();
-}
-
-function selectDay(ds) { selectedDate = ds; renderToday(); }
-
-// ─── Render: Stats ───
-function renderStats() {
-  const today = todayStr();
-  const thisWeekStart = getWeekStart(today);
-  const thisWeekDates = getWeekDates(thisWeekStart);
-
-  document.getElementById('this-week-bars').innerHTML = thisWeekDates.map(ds => {
-    const comp = getDayCompletion(ds);
-    const cls = comp.pct >= 80 ? 'high' : comp.pct >= 50 ? 'mid' : 'low';
-    const isFuture = ds > today;
-    return `<div class="week-row" style="${isFuture?'opacity:0.4':''}">
-      <div class="week-label">${DAY_NAMES[dayOfWeek(ds)]}</div>
-      <div class="week-bar-wrap"><div class="week-bar ${cls}" style="width:${Math.max(comp.pct,2)}%"></div></div>
-      <div class="week-pct">${isFuture?'—':comp.pct+'%'}</div>
-    </div>`;
-  }).join('');
-
-  const allWeeks = new Set();
-  Object.keys(state.days).forEach(ds => allWeeks.add(getWeekStart(ds)));
-  if (state._archive) Object.keys(state._archive).forEach(ds => allWeeks.add(getWeekStart(ds)));
-  const sortedWeeks = [...allWeeks].sort().reverse().filter(w => w !== thisWeekStart).slice(0, 12);
-
-  const pastEl = document.getElementById('past-weeks');
-  if (!sortedWeeks.length) {
-    pastEl.innerHTML = '<p class="sync-info">No previous weeks yet. Keep tracking!</p>';
-  } else {
-    pastEl.innerHTML = sortedWeeks.map(ws => {
-      const comp = getWeekCompletion(ws);
-      const cls = comp.pct >= 80 ? 'high' : comp.pct >= 50 ? 'mid' : 'low';
-      const d = new Date(ws + 'T12:00:00');
-      return `<div class="week-row">
-        <div class="week-label">${d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</div>
-        <div class="week-bar-wrap"><div class="week-bar ${cls}" style="width:${Math.max(comp.pct,2)}%"></div></div>
-        <div class="week-pct">${comp.pct}%</div>
-      </div>`;
-    }).join('');
+    return`<div class="desk-day-card${isToday?' is-today':''}"><div class="desk-day-head"><div class="desk-day-head-row"><span class="desk-day-name">${DAY_NAMES[dow]}</span>${isToday?'<span class="desk-today-badge">Today</span>':''}<span class="desk-day-counter">${comp.done}/${comp.total}</span></div><div class="desk-day-bar"><div class="desk-day-bar-fill" style="width:${comp.pct}%"></div></div></div><div>${rows}</div><div class="desk-day-footer">${footer}</div></div>`;
   }
-  renderTrendChart(thisWeekStart, sortedWeeks);
+
+  document.getElementById('desktop-root').innerHTML=`
+    <header class="desk-header"><div class="desk-header-left"><div class="desk-label">Weekly Routine</div><h1 class="desk-title">This Week</h1><p class="desk-subtitle">Each day in order — tick off every block as you go.</p></div>
+    <div class="desk-summary"><div class="desk-pct"><div class="desk-pct-num">${wc.pct}%</div><div class="desk-pct-label">of your week</div></div><div class="desk-divider"></div><div class="desk-progress"><div class="desk-progress-text">${wc.done} of ${wc.total} habits done</div><div class="desk-progress-bar"><div class="desk-progress-fill" style="width:${wc.pct}%"></div></div><button class="desk-reset" onclick="resetAllWeek()">Reset week</button></div></div></header>
+    <div class="desk-section"><h2>Monday – Friday</h2></div>
+    <div class="desk-weekday-grid">${weekDates.slice(0,5).map(buildDayCol).join('')}</div>
+    <div class="desk-section"><h2>Weekend</h2><span>Saturday &amp; Sunday · a gentler pace</span></div>
+    <div class="desk-weekend-grid">${weekDates.slice(5).map(buildDayCol).join('')}</div>
+    <div class="desk-nav"><button class="desk-nav-btn" onclick="toggleDeskPanel('stats')" id="desk-btn-stats">Progress</button><button class="desk-nav-btn" onclick="toggleDeskPanel('sync')" id="desk-btn-sync">Sync</button></div>
+    <div class="desk-extra-panel" id="desk-panel"></div>`;
 }
 
-function renderTrendChart(thisWeekStart, pastWeeks) {
-  const canvas = document.getElementById('trend-chart');
-  const ctx = canvas.getContext('2d');
-  const dpr = window.devicePixelRatio || 1;
-  const rect = canvas.getBoundingClientRect();
-  canvas.width = rect.width * dpr; canvas.height = rect.height * dpr;
-  ctx.scale(dpr, dpr);
-  const w = rect.width, h = rect.height;
-  const pad = { t: 20, r: 16, b: 28, l: 36 };
-  const plotW = w - pad.l - pad.r, plotH = h - pad.t - pad.b;
-  const allWeeks = [...pastWeeks].reverse(); allWeeks.push(thisWeekStart);
-  const data = allWeeks.map(ws => {
-    const comp = getWeekCompletion(ws);
-    const d = new Date(ws + 'T12:00:00');
-    return { label: d.toLocaleDateString('en-GB',{day:'numeric',month:'short'}), pct: comp.pct };
-  });
-  if (data.length < 2) {
-    ctx.fillStyle = '#b0a897'; ctx.font = '13px system-ui'; ctx.textAlign = 'center';
-    ctx.fillText('Track for 2+ weeks to see trends', w/2, h/2); return;
-  }
-  ctx.strokeStyle = '#e8e4dc'; ctx.lineWidth = 1;
-  for (let p = 0; p <= 100; p += 25) {
-    const y = pad.t + plotH - (p/100)*plotH;
-    ctx.beginPath(); ctx.moveTo(pad.l,y); ctx.lineTo(w-pad.r,y); ctx.stroke();
-    ctx.fillStyle = '#b0a897'; ctx.font = '10px system-ui'; ctx.textAlign = 'right';
-    ctx.fillText(p+'%', pad.l-6, y+3);
-  }
-  ctx.textAlign = 'center'; ctx.fillStyle = '#b0a897'; ctx.font = '10px system-ui';
-  data.forEach((d,i) => { ctx.fillText(d.label, pad.l+(i/(data.length-1))*plotW, h-6); });
-  ctx.beginPath(); ctx.strokeStyle = '#b07740'; ctx.lineWidth = 2.5; ctx.lineJoin = 'round';
-  data.forEach((d,i) => { const x=pad.l+(i/(data.length-1))*plotW, y=pad.t+plotH-(d.pct/100)*plotH; i===0?ctx.moveTo(x,y):ctx.lineTo(x,y); });
-  ctx.stroke();
-  data.forEach((d,i) => {
-    const x=pad.l+(i/(data.length-1))*plotW, y=pad.t+plotH-(d.pct/100)*plotH;
-    ctx.beginPath(); ctx.arc(x,y,4,0,Math.PI*2); ctx.fillStyle='#fff'; ctx.fill();
-    ctx.strokeStyle='#b07740'; ctx.lineWidth=2; ctx.stroke();
-  });
+let deskPanel=null;
+function toggleDeskPanel(n){deskPanel=deskPanel===n?null:n;document.querySelectorAll('.desk-nav-btn').forEach(b=>b.classList.remove('active'));if(deskPanel)document.getElementById('desk-btn-'+deskPanel).classList.add('active');renderDeskPanel();}
+function renderDeskPanel(){
+  const el=document.getElementById('desk-panel');if(!el)return;
+  if(!deskPanel){el.innerHTML='';return;}
+  if(deskPanel==='sync'){el.innerHTML=`<div class="desk-stats-grid"><div class="desk-stat-card full"><h3>Transfer Data</h3><p class="sync-info">Export data on one device, import on the other.</p><button class="sync-btn primary" onclick="exportData()">Export Data</button><button class="sync-btn" onclick="document.getElementById('import-file-desk').click()">Import Data</button><input type="file" id="import-file-desk" accept=".json" style="display:none" onchange="importData(event)"><button class="sync-btn" onclick="clearAllData()">Clear All Data</button></div></div>`;}
+  else{el.innerHTML=`<div class="desk-stats-grid"><div class="desk-stat-card"><h3>Weekly Trend</h3><div class="chart-area"><canvas id="desk-trend-chart"></canvas></div></div><div class="desk-stat-card"><h3>This Week</h3><div id="desk-this-week-bars"></div></div><div class="desk-stat-card full"><h3>Past Weeks</h3><div id="desk-past-weeks"></div></div></div>`;setTimeout(()=>renderStatsInto('desk-trend-chart','desk-this-week-bars','desk-past-weeks'),50);}
 }
 
-// ─── View switching ───
-function switchView(name) {
-  currentView = name;
-  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-  document.getElementById('view-' + name).classList.add('active');
-  document.querySelectorAll('.nav-item').forEach((n,i) => n.classList.toggle('active', ['today','stats','sync'][i] === name));
-  if (name === 'stats') renderStats();
+// ═══ MOBILE ═══
+function renderMobile(){
+  const dow=dayOfWeek(selectedDate),tasks=getTasksForDay(dow),checked=getDayChecked(selectedDate),comp=getDayCompletion(selectedDate);
+  const isToday=selectedDate===todayStr(),sorted=[...tasks].sort((a,b)=>parseStartMins(a,dow)-parseStartMins(b,dow));
+  const{target,achieved}=getCatStats(sorted,checked,dow),catOrder=['work','move','well','sleep'];
+  const weekDates=getWeekDates(getWeekStart(selectedDate));
+  document.getElementById('mob-day-nav').innerHTML=weekDates.map(ds=>{const d=new Date(ds+'T12:00:00');return`<div class="mob-day-nav-btn${ds===selectedDate?' active':''}${ds===todayStr()?' today-marker':''}" onclick="selectDay('${ds}')"><span class="nav-day">${DAY_NAMES[(d.getDay()+6)%7]}</span><span class="nav-date">${d.getDate()}</span></div>`;}).join('');
+  const rows=sorted.map(t=>buildTaskRow(t,selectedDate,dow,checked,'mob-task-row')).join('');
+  const catHdr=`<div class="mob-cat-header"><div class="mob-cat-dot" style="background:transparent"></div><div class="mob-cat-header-spacer"></div><div class="mob-col-label">Achieved</div><div class="mob-col-label">Target</div></div>`;
+  const catRows=catOrder.filter(c=>target[c]).map(c=>{const a=achieved[c]||0,tgt=target[c]||0,met=a>=tgt&&tgt>0;return`<div class="mob-cat-row"><div class="mob-cat-dot" style="background:var(--${c}-dot)"></div><div class="mob-cat-label">${CATS[c].label}</div><div class="mob-cat-achieved${met?' met':''}">${a>0?fmtDur(a):'—'}</div><div class="mob-cat-target">${fmtDur(tgt)}</div></div>`;}).join('');
+  document.getElementById('mob-day-card').innerHTML=`<div class="mob-day-header"><div class="mob-day-header-left"><div class="mob-day-name">${DAY_NAMES[dow]}</div>${isToday?'<div class="mob-today-badge">TODAY</div>':''}</div><div class="mob-counter">${comp.done}/${comp.total}</div></div><div class="mob-bar-wrap"><div class="mob-bar-fill" style="width:${comp.pct}%"></div></div><div class="mob-task-list">${rows}</div><div class="mob-cat-summary">${catHdr}${catRows}</div>`;
 }
 
-// ─── Sync ───
-function exportData() {
-  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
-  a.download = 'routine-data-' + todayStr() + '.json'; a.click(); showToast('Data exported!');
-}
-function importData(e) {
-  const file = e.target.files[0]; if (!file) return;
-  const reader = new FileReader();
-  reader.onload = function(ev) {
-    try {
-      const imp = JSON.parse(ev.target.result);
-      if (imp.days) Object.entries(imp.days).forEach(([ds, tasks]) => {
-        if (!state.days[ds]) state.days[ds] = tasks;
-        else Object.entries(tasks).forEach(([tid, val]) => { if (!(tid in state.days[ds])) state.days[ds][tid] = val; });
-      });
-      if (imp._archive) { if (!state._archive) state._archive = {}; Object.entries(imp._archive).forEach(([ds, pct]) => { if (!(ds in state._archive)) state._archive[ds] = pct; }); }
-      saveState(); renderToday(); showToast('Data imported & merged!');
-    } catch { showToast('Invalid file'); }
-  };
-  reader.readAsText(file); e.target.value = '';
-}
-function clearAllData() { if (confirm('Delete ALL tracking data?')) { state = { days: {} }; saveState(); renderToday(); showToast('All data cleared'); } }
-function showToast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2000); }
+function selectDay(ds){selectedDate=ds;renderMobile();}
+function switchMobView(n){mobView=n;document.querySelectorAll('.mobile-view .view').forEach(v=>v.classList.remove('active'));document.getElementById('mob-view-'+n).classList.add('active');document.querySelectorAll('.nav-item').forEach((x,i)=>x.classList.toggle('active',['today','stats','sync'][i]===n));if(n==='stats')setTimeout(()=>renderStatsInto('mob-trend-chart','mob-this-week-bars','mob-past-weeks'),50);}
 
-// ─── Swipe nav ───
-let touchStartX = 0;
-document.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; }, { passive: true });
-document.addEventListener('touchend', e => {
-  if (currentView !== 'today') return;
-  const dx = e.changedTouches[0].clientX - touchStartX;
-  if (Math.abs(dx) > 80) { const d = new Date(selectedDate+'T12:00:00'); d.setDate(d.getDate()+(dx<0?1:-1)); selectedDate = dateStr(d); renderToday(); }
-}, { passive: true });
-
-// ─── Init ───
-renderToday();
-
-// ─── PWA ───
-if ('serviceWorker' in navigator) {
-  const sw = `const C='routine-v2';self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['/'])).catch(()=>{}));self.skipWaiting()});self.addEventListener('activate',e=>{e.waitUntil(self.clients.claim())});self.addEventListener('fetch',e=>{e.respondWith(fetch(e.request).catch(()=>caches.match(e.request)))})`;
-  navigator.serviceWorker.register(URL.createObjectURL(new Blob([sw], { type: 'application/javascript' }))).catch(()=>{});
+// ═══ STATS ═══
+function renderStatsInto(chartId,weekBarsId,pastId){
+  const today=todayStr(),thisWS=getWeekStart(today),weekDates=getWeekDates(thisWS);
+  const barsEl=document.getElementById(weekBarsId);
+  if(barsEl)barsEl.innerHTML=weekDates.map(ds=>{const c=getDayCompletion(ds),cls=c.pct>=80?'high':c.pct>=50?'mid':'low',fut=ds>today;return`<div class="week-row" style="${fut?'opacity:0.4':''}"><div class="week-label">${DAY_NAMES[dayOfWeek(ds)]}</div><div class="week-bar-wrap"><div class="week-bar ${cls}" style="width:${Math.max(c.pct,2)}%"></div></div><div class="week-pct">${fut?'—':c.pct+'%'}</div></div>`;}).join('');
+  const allW=new Set();Object.keys(state.days).forEach(ds=>allW.add(getWeekStart(ds)));if(state._archive)Object.keys(state._archive).forEach(ds=>allW.add(getWeekStart(ds)));
+  const sortedW=[...allW].sort().reverse().filter(w=>w!==thisWS).slice(0,12);
+  const pastEl=document.getElementById(pastId);
+  if(pastEl){if(!sortedW.length)pastEl.innerHTML='<p class="sync-info">No previous weeks yet.</p>';else pastEl.innerHTML=sortedW.map(ws=>{const c=getWeekCompletion(ws),cls=c.pct>=80?'high':c.pct>=50?'mid':'low';return`<div class="week-row"><div class="week-label">${new Date(ws+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</div><div class="week-bar-wrap"><div class="week-bar ${cls}" style="width:${Math.max(c.pct,2)}%"></div></div><div class="week-pct">${c.pct}%</div></div>`;}).join('');}
+  const canvas=document.getElementById(chartId);if(!canvas)return;
+  const ctx=canvas.getContext('2d'),dpr=window.devicePixelRatio||1,rect=canvas.getBoundingClientRect();
+  canvas.width=rect.width*dpr;canvas.height=rect.height*dpr;ctx.scale(dpr,dpr);
+  const w=rect.width,h=rect.height,pad={t:20,r:16,b:28,l:36},plotW=w-pad.l-pad.r,plotH=h-pad.t-pad.b;
+  const allWeeks=[...sortedW].reverse();allWeeks.push(thisWS);
+  const data=allWeeks.map(ws=>({label:new Date(ws+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'}),pct:getWeekCompletion(ws).pct}));
+  if(data.length<2){ctx.fillStyle='#b0a897';ctx.font='13px system-ui';ctx.textAlign='center';ctx.fillText('Track for 2+ weeks to see trends',w/2,h/2);return;}
+  ctx.strokeStyle='#e8e4dc';ctx.lineWidth=1;for(let p=0;p<=100;p+=25){const y=pad.t+plotH-(p/100)*plotH;ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(w-pad.r,y);ctx.stroke();ctx.fillStyle='#b0a897';ctx.font='10px system-ui';ctx.textAlign='right';ctx.fillText(p+'%',pad.l-6,y+3);}
+  ctx.textAlign='center';ctx.fillStyle='#b0a897';ctx.font='10px system-ui';data.forEach((d,i)=>{ctx.fillText(d.label,pad.l+(i/(data.length-1))*plotW,h-6);});
+  ctx.beginPath();ctx.strokeStyle='#b07740';ctx.lineWidth=2.5;ctx.lineJoin='round';data.forEach((d,i)=>{const x=pad.l+(i/(data.length-1))*plotW,y=pad.t+plotH-(d.pct/100)*plotH;i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);});ctx.stroke();
+  data.forEach((d,i)=>{const x=pad.l+(i/(data.length-1))*plotW,y=pad.t+plotH-(d.pct/100)*plotH;ctx.beginPath();ctx.arc(x,y,4,0,Math.PI*2);ctx.fillStyle='#fff';ctx.fill();ctx.strokeStyle='#b07740';ctx.lineWidth=2;ctx.stroke();});
 }
+
+// ═══ SYNC ═══
+function exportData(){const b=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='routine-data-'+todayStr()+'.json';a.click();showToast('Data exported!');}
+function importData(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{try{const imp=JSON.parse(ev.target.result);if(imp.days)Object.entries(imp.days).forEach(([ds,tasks])=>{if(!state.days[ds])state.days[ds]=tasks;else Object.entries(tasks).forEach(([tid,val])=>{if(!(tid in state.days[ds]))state.days[ds][tid]=val;});});if(imp._archive){if(!state._archive)state._archive={};Object.entries(imp._archive).forEach(([ds,pct])=>{if(!(ds in state._archive))state._archive[ds]=pct;});}saveState();render();showToast('Data imported & merged!');}catch{showToast('Invalid file');}};r.readAsText(f);e.target.value='';}
+function clearAllData(){if(confirm('Delete ALL tracking data?')){state={days:{}};saveState();render();showToast('All data cleared');}}
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2000);}
+
+function render(){renderDesktop();renderMobile();if(!state._archive)state._archive={};state._archive[selectedDate]=getDayCompletion(selectedDate).pct;saveState();}
+
+let touchStartX=0;
+document.addEventListener('touchstart',e=>{touchStartX=e.touches[0].clientX;},{passive:true});
+document.addEventListener('touchend',e=>{if(mobView!=='today')return;const dx=e.changedTouches[0].clientX-touchStartX;if(Math.abs(dx)>80){const d=new Date(selectedDate+'T12:00:00');d.setDate(d.getDate()+(dx<0?1:-1));selectedDate=dateStr(d);renderMobile();}},{passive:true});
+
+render();
+
+if('serviceWorker'in navigator){const sw=`const C='routine-v3';self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['/'])).catch(()=>{}));self.skipWaiting()});self.addEventListener('activate',e=>{e.waitUntil(self.clients.claim())});self.addEventListener('fetch',e=>{e.respondWith(fetch(e.request).catch(()=>caches.match(e.request)))})`;navigator.serviceWorker.register(URL.createObjectURL(new Blob([sw],{type:'application/javascript'}))).catch(()=>{});}
 </script>
 <script>
-  const manifest = { name:"Ian's Routine", short_name:"Routine", start_url:".", display:"standalone", background_color:"#f5f3ee", theme_color:"#2c2417",
-    icons:[{src:"data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="100" fill="#2c2417"/><path d="M150 256l70 70 142-142" stroke="#fff" stroke-width="40" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>'),sizes:"512x512",type:"image/svg+xml"}]};
-  const l=document.createElement('link'); l.rel='manifest'; l.href=URL.createObjectURL(new Blob([JSON.stringify(manifest)],{type:'application/json'})); document.head.appendChild(l);
+const manifest={name:"Ian's Routine",short_name:"Routine",start_url:".",display:"standalone",background_color:"#f5f3ee",theme_color:"#2c2417",icons:[{src:"data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="100" fill="#2c2417"/><path d="M150 256l70 70 142-142" stroke="#fff" stroke-width="40" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>'),sizes:"512x512",type:"image/svg+xml"}]};
+const l=document.createElement('link');l.rel='manifest';l.href=URL.createObjectURL(new Blob([JSON.stringify(manifest)],{type:'application/json'}));document.head.appendChild(l);
 </script>
 </body>
 </html>
