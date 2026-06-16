@@ -200,18 +200,19 @@ body {
     <div class="mob-stats-card"><h3>Past Weeks</h3><div id="mob-past-weeks"></div></div>
   </div>
   <div id="mob-view-sync" class="view">
-    <div class="mob-stats-header"><h1>Sync</h1><p>Export & import between devices</p></div>
+    <div class="mob-stats-header"><h1>Sync</h1><p>Auto-syncs via Firebase</p></div>
     <div class="mob-stats-card">
-      <h3>Transfer Data</h3>
-      <p class="sync-info">Export your data on one device, then import on the other.</p>
+      <h3>Cloud Sync</h3>
+      <p class="sync-info">Your data syncs automatically across all devices.</p>
+      <p class="sync-info" id="mob-sync-status" style="font-weight:600">Connecting...</p>
+    </div>
+    <div class="mob-stats-card">
+      <h3>Backup</h3>
+      <p class="sync-info">Export or import data as a backup.</p>
       <button class="sync-btn primary" onclick="exportData()">Export Data</button>
       <button class="sync-btn" onclick="document.getElementById('import-file').click()">Import Data</button>
       <input type="file" id="import-file" accept=".json" style="display:none" onchange="importData(event)">
       <button class="sync-btn" onclick="clearAllData()">Clear All Data</button>
-    </div>
-    <div class="mob-stats-card">
-      <h3>How to sync</h3>
-      <p class="sync-info" style="text-align:left">1. Tap <strong>Export Data</strong><br>2. Send JSON to other device (AirDrop, email)<br>3. Tap <strong>Import Data</strong> on the other device<br><br>Import merges — won't overwrite existing data.</p>
     </div>
   </div>
   <div class="bottom-nav">
@@ -222,6 +223,26 @@ body {
 </div>
 
 <div class="toast" id="toast"></div>
+
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+<script>
+// ─── Firebase Init ───
+const firebaseConfig = {
+  apiKey: "AIzaSyDw8cx3AMBd1NvrB6daKDEIAnIQ176Gbok",
+  authDomain: "routine-tracker-890f6.firebaseapp.com",
+  databaseURL: "https://routine-tracker-890f6-default-rtdb.firebaseio.com",
+  projectId: "routine-tracker-890f6",
+  storageBucket: "routine-tracker-890f6.firebasestorage.app",
+  messagingSenderId: "60522741713",
+  appId: "1:60522741713:web:e03bc3bf2aa49e9aa9eaf0"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+const dbRef = db.ref('routine/ian');
+let firebaseReady = false;
+</script>
 
 <script>
 const CATS = {
@@ -275,7 +296,16 @@ function dayOfWeek(ds){return(new Date(ds+'T12:00:00').getDay()+6)%7;}
 function getWeekStart(ds){const d=new Date(ds+'T12:00:00');d.setDate(d.getDate()-((d.getDay()+6)%7));return dateStr(d);}
 function getWeekDates(s){const r=[],d=new Date(s+'T12:00:00');for(let i=0;i<7;i++){r.push(dateStr(d));d.setDate(d.getDate()+1);}return r;}
 function loadState(){try{return JSON.parse(localStorage.getItem(STORAGE_KEY))||{days:{}};}catch{return{days:{}};}}
-function saveState(){localStorage.setItem(STORAGE_KEY,JSON.stringify(state));}
+function saveState(){
+  localStorage.setItem(STORAGE_KEY,JSON.stringify(state));
+  if(firebaseReady){
+    dbRef.set(state).then(()=>updateSyncStatus('Synced')).catch(()=>updateSyncStatus('Sync error'));
+  }
+}
+function updateSyncStatus(msg){
+  const ts=msg+' · '+new Date().toLocaleTimeString();
+  ['sync-status','mob-sync-status'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=ts;});
+}
 function getTasksForDay(dow){return(dow>=5?WEEKEND_ROWS:WEEKDAY_ROWS).filter(r=>!r.days||r.days.includes(dow));}
 function getDayChecked(ds){return state.days[ds]||{};}
 function toggleTask(ds,tid){if(!state.days[ds])state.days[ds]={};state.days[ds][tid]=!state.days[ds][tid];if(!state.days[ds][tid])delete state.days[ds][tid];saveState();render();}
@@ -335,7 +365,7 @@ function toggleDeskPanel(n){deskPanel=deskPanel===n?null:n;document.querySelecto
 function renderDeskPanel(){
   const el=document.getElementById('desk-panel');if(!el)return;
   if(!deskPanel){el.innerHTML='';return;}
-  if(deskPanel==='sync'){el.innerHTML=`<div class="desk-stats-grid"><div class="desk-stat-card full"><h3>Transfer Data</h3><p class="sync-info">Export data on one device, import on the other.</p><button class="sync-btn primary" onclick="exportData()">Export Data</button><button class="sync-btn" onclick="document.getElementById('import-file-desk').click()">Import Data</button><input type="file" id="import-file-desk" accept=".json" style="display:none" onchange="importData(event)"><button class="sync-btn" onclick="clearAllData()">Clear All Data</button></div></div>`;}
+  if(deskPanel==='sync'){el.innerHTML=`<div class="desk-stats-grid"><div class="desk-stat-card full"><h3>Cloud Sync</h3><p class="sync-info">Your data syncs automatically via Firebase across all your devices.</p><p class="sync-info" id="sync-status" style="font-weight:600">${firebaseReady?'Connected':'Connecting...'}</p><h3 style="margin-top:1rem">Backup</h3><p class="sync-info">Export or import data as a backup.</p><button class="sync-btn primary" onclick="exportData()">Export Data</button><button class="sync-btn" onclick="document.getElementById('import-file-desk').click()">Import Data</button><input type="file" id="import-file-desk" accept=".json" style="display:none" onchange="importData(event)"><button class="sync-btn" onclick="clearAllData()">Clear All Data</button></div></div>`;}
   else{el.innerHTML=`<div class="desk-stats-grid"><div class="desk-stat-card"><h3>Weekly Trend</h3><div class="chart-area"><canvas id="desk-trend-chart"></canvas></div></div><div class="desk-stat-card"><h3>This Week</h3><div id="desk-this-week-bars"></div></div><div class="desk-stat-card full"><h3>Past Weeks</h3><div id="desk-past-weeks"></div></div></div>`;setTimeout(()=>renderStatsInto('desk-trend-chart','desk-this-week-bars','desk-past-weeks'),50);}
 }
 
@@ -383,11 +413,35 @@ function importData(e){const f=e.target.files[0];if(!f)return;const r=new FileRe
 function clearAllData(){if(confirm('Delete ALL tracking data?')){state={days:{}};saveState();render();showToast('All data cleared');}}
 function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2000);}
 
-function render(){renderDesktop();renderMobile();if(!state._archive)state._archive={};state._archive[selectedDate]=getDayCompletion(selectedDate).pct;saveState();}
+let _rendering=false;
+function render(skipSave){
+  _rendering=true;
+  renderDesktop();renderMobile();
+  if(!state._archive)state._archive={};
+  state._archive[selectedDate]=getDayCompletion(selectedDate).pct;
+  if(!skipSave)saveState();
+  _rendering=false;
+}
 
 let touchStartX=0;
 document.addEventListener('touchstart',e=>{touchStartX=e.touches[0].clientX;},{passive:true});
 document.addEventListener('touchend',e=>{if(mobView!=='today')return;const dx=e.changedTouches[0].clientX-touchStartX;if(Math.abs(dx)>80){const d=new Date(selectedDate+'T12:00:00');d.setDate(d.getDate()+(dx<0?1:-1));selectedDate=dateStr(d);renderMobile();}},{passive:true});
+
+// ─── Firebase Real-time Sync ───
+dbRef.on('value', snap => {
+  const data = snap.val();
+  if(data && data.days) {
+    state = data;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    if(!_rendering) render(true);
+    updateSyncStatus('Synced');
+  }
+  firebaseReady = true;
+}, err => {
+  firebaseReady = true;
+  updateSyncStatus('Offline — using local data');
+  console.warn('Firebase sync error:', err);
+});
 
 render();
 
